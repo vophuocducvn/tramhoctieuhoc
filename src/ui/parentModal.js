@@ -1,0 +1,625 @@
+import { showToast, escapeHtml } from '../utils/helpers.js';
+import { saveStateToCloud, verifyAndMigratePin, updateParentPin } from '../firebase/sync.js';
+
+let activeParentTab = 'approvals';
+
+export function renderParentTab() {
+  const countEl = document.getElementById('pTabPendingCount');
+  if (countEl) countEl.textContent = (window.appState.pendingApprovals || []).length;
+
+  document.querySelectorAll('.ptab-btn').forEach(btn => {
+    if (btn.getAttribute('data-ptab') === activeParentTab) {
+      btn.className = 'ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-sky-600 text-white';
+    } else {
+      btn.className = 'ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+    }
+  });
+
+  const container = document.getElementById('parentTabContent');
+  if (!container) return;
+
+  if (activeParentTab === 'approvals') {
+    const list = window.appState.pendingApprovals || [];
+    container.innerHTML = `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+        <h4 class="text-lg font-black text-slate-800">✅ Duyệt Bài Thực Hành, Việc Nhà & Tiền Tiết Kiệm (${list.length})</h4>
+        ${list.length === 0 ? `
+          <p class="text-sm font-bold text-slate-500 py-6 text-center bg-slate-50 rounded-2xl">Hiện không có yêu cầu nào đang chờ duyệt.</p>
+        ` : `
+          <div class="space-y-3">
+            ${list.map(item => {
+              const child = window.appState.profiles[item.studentId];
+              const isPiggy = item.category === 'piggy';
+              return `
+                <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${item.studentId === 'thinh' ? 'bg-sky-600 text-white' : 'bg-rose-600 text-white'}">${child.name}</span>
+                    <span class="text-xs font-bold text-slate-500 ml-2">${item.createdAt}</span>
+                    <div class="font-black text-sm sm:text-base text-slate-800 mt-1">
+                      ${isPiggy ? `🐷 Gửi Heo đất: ${Number(item.amount).toLocaleString('vi-VN')}đ (${item.source} - ${item.note})` : item.title}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="approvePendingItem('${item.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-4 py-2 rounded-xl text-sm">
+                      ${isPiggy ? `✔ Đã nhận ${Number(item.amount).toLocaleString('vi-VN')}đ` : `✔ Duyệt (+${item.stars}⭐)`}
+                    </button>
+                    <button onclick="rejectPendingItem('${item.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-black px-3 py-2 rounded-xl text-sm">✕ Từ chối</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  else if (activeParentTab === 'examHistory') {
+    const thinh = window.appState.profiles.thinh;
+    const vy = window.appState.profiles.vy;
+    container.innerHTML = `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-5">
+        <div>
+          <h4 class="text-lg font-black text-slate-800">📊 Bảng Điểm & Lịch Sử Thi Thử Của 2 Con</h4>
+          <p class="text-xs font-bold text-slate-500">Theo dõi chi tiết từng đề thi, số câu đúng và thời gian làm bài của từng bé.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          ${[thinh, vy].map(p => {
+            const hist = p.examHistory || [];
+            return `
+              <div class="p-4 rounded-2xl border-2 ${p.id === 'thinh' ? 'border-sky-200 bg-sky-50/30' : 'border-rose-200 bg-rose-50/30'} space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-black text-base text-slate-800">${p.id === 'thinh' ? '🚀' : '🦄'} ${p.name} (${p.className})</span>
+                  <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-white border border-slate-300">${hist.length} lần làm bài</span>
+                </div>
+                ${hist.length === 0 ? `
+                  <p class="text-xs font-bold text-slate-500 py-4 text-center bg-white rounded-xl">Chưa có lịch sử làm bài thi thử.</p>
+                ` : `
+                  <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                    ${hist.map(h => {
+                      const pct = h.autoCount > 0 ? Math.round((h.score / h.autoCount) * 100) : 100;
+                      const mins = Math.floor((h.durationSec || 0) / 60);
+                      const secs = (h.durationSec || 0) % 60;
+                      return `
+                        <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                          <div class="text-xs">
+                            <div class="font-black text-slate-800">${escapeHtml(h.title)}</div>
+                            <div class="text-[11px] text-slate-500">${h.subject} • ${h.time || ''} ${h.date} • ⏱️ ${mins}p${secs}s</div>
+                          </div>
+                          <div class="text-right shrink-0">
+                            <div class="font-black text-sm ${pct >= 80 ? 'text-emerald-600' : pct >= 50 ? 'text-amber-600' : 'text-rose-600'}">${h.score}/${h.autoCount} (${pct}%)</div>
+                            <div class="text-[11px] font-bold text-amber-600">+${h.earnedStars} ⭐</div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  else if (activeParentTab === 'starControl') {
+    const thinh = window.appState.profiles.thinh;
+    const vy = window.appState.profiles.vy;
+    container.innerHTML = `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-5">
+        <div>
+          <h4 class="text-lg font-black text-slate-800">⭐ Cộng Sao Con Ngoan / Trừ Sao Nhắc Nhở Thủ Công</h4>
+          <p class="text-xs font-bold text-slate-500">Số dư hiện tại: <strong>${thinh.name}: ${thinh.stars} ⭐</strong> | <strong>${vy.name}: ${vy.stars} ⭐</strong></p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">1. Chọn bé</label>
+            <select id="pStarChild" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold bg-white">
+              <option value="thinh">🚀 ${thinh.name} (${thinh.className})</option>
+              <option value="vy">🦄 ${vy.name} (${vy.className})</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">2. Mức Sao mẫu (+ Thưởng / - Trừ)</label>
+            <select id="pStarDelta" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold bg-white">
+              <option value="1">+1 ⭐ (Con ngoan / Lễ phép)</option>
+              <option value="2" selected>+2 ⭐ (Tự giác / Giúp đỡ ba mẹ)</option>
+              <option value="5">+5 ⭐ (Thành tích xuất sắc / Điểm 10)</option>
+              <option value="10">+10 ⭐ (Phần thưởng đặc biệt)</option>
+              <option value="-1">-1 ⭐ (Nhắc nhở nhẹ)</option>
+              <option value="-2">-2 ⭐ (Chưa vâng lời / Quên làm bài)</option>
+              <option value="-5">-5 ⭐ (Xem tivi quá giờ quy định)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">3. Nhập số Sao tùy ý (nếu khác mẫu)</label>
+            <input type="number" id="pStarCustomNum" placeholder="VD: 3 hoặc -3" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-black text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-black text-slate-600 uppercase mb-1">4. Lý do thưởng / trừ Sao</label>
+          <input type="text" id="pStarReason" placeholder="VD: Hôm nay con tự giác học bài và nhường em..." class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-sm" />
+        </div>
+        <button onclick="applyManualStarChange()" class="bg-sky-600 hover:bg-sky-500 text-white font-black px-6 py-3 rounded-xl text-sm">
+          ⭐ Xác Nhận Cập Nhật Sao
+        </button>
+      </div>
+    `;
+  }
+
+  else if (activeParentTab === 'sharedGoalMgmt') {
+    const sg = window.appState.sharedGoal;
+    container.innerHTML = `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+        <h4 class="text-lg font-black text-slate-800">🤝 Thiết Lập Mục Tiêu Chung Đoàn Kết Của Hai Anh Em</h4>
+        <p class="text-xs font-bold text-slate-500">
+          Hiện tại: <strong>Anh Thịnh góp ${sg.thinhContributed || 0} ⭐</strong> + <strong>Em Ái Vy góp ${sg.vyContributed || 0} ⭐</strong> = <strong>${(sg.thinhContributed || 0) + (sg.vyContributed || 0)} / ${sg.targetStars} ⭐</strong>.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Tên phần thưởng / chuyến đi chung</label>
+            <input type="text" id="sgTitleInput" value="${escapeHtml(sg.title)}" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Tổng số Sao mục tiêu</label>
+            <input type="number" id="sgTargetInput" min="10" max="500" value="${sg.targetStars}" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-black text-sm" />
+          </div>
+        </div>
+        <button onclick="saveSharedGoalSettings()" class="bg-amber-500 hover:bg-amber-400 text-white font-black px-6 py-3 rounded-xl text-sm">
+          💾 Lưu Mục Tiêu Chung
+        </button>
+      </div>
+    `;
+  }
+
+  else if (activeParentTab === 'piggyControl') {
+    const thinh = window.appState.profiles.thinh;
+    const vy = window.appState.profiles.vy;
+    container.innerHTML = `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+        <h4 class="text-lg font-black text-slate-800">🐷 Nhập Trực Tiếp / Rút Tiền Tiết Kiệm Cho Con</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Chọn bé</label>
+            <select id="pPiggyChild" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold bg-white">
+              <option value="thinh">${thinh.name} (${thinh.piggyBalance.toLocaleString('vi-VN')}đ)</option>
+              <option value="vy">${vy.name} (${vy.piggyBalance.toLocaleString('vi-VN')}đ)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Loại giao dịch</label>
+            <select id="pPiggyType" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold bg-white">
+              <option value="deposit">➕ Gửi thêm vào sổ</option>
+              <option value="withdraw">➖ Rút tiền mua quà mục tiêu</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Số tiền (VNĐ)</label>
+            <input type="number" id="pPiggyAmount" step="1000" placeholder="50000" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-black" />
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Lý do / Nguồn tiền</label>
+            <input type="text" id="pPiggyNote" placeholder="VD: Thưởng thi cuối kỳ" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold" />
+          </div>
+        </div>
+        <button onclick="applyParentPiggyTransaction()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-6 py-3 rounded-xl text-sm">
+          🐷 Cập Nhật Sổ Tiết Kiệm
+        </button>
+      </div>
+    `;
+  }
+
+  else if (activeParentTab === 'rewardsMgmt') {
+    const list = window.appState.rewardsCatalog || [];
+    container.innerHTML = `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-5">
+        <h4 class="text-lg font-black text-slate-800">🎁 Tùy Chỉnh Tên & Số Sao Các Phần Thưởng</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-amber-50 p-3.5 rounded-2xl border border-amber-300">
+          <input type="text" id="newRewIcon" placeholder="Icon (VD: 🚲)" value="🎁" class="border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sm" />
+          <input type="text" id="newRewName" placeholder="Tên phần quà mới..." class="border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sm sm:col-span-2" />
+          <div class="flex gap-2">
+            <input type="number" id="newRewCost" placeholder="Sao" value="20" class="w-20 border-2 border-slate-300 rounded-xl px-2 py-2 font-black text-sm" />
+            <button onclick="addNewRewardItem()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-white font-black rounded-xl text-xs px-3">+ Thêm</button>
+          </div>
+        </div>
+
+        <div class="space-y-2 max-h-80 overflow-y-auto">
+          ${list.map((r, idx) => `
+            <div class="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+              <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                <span class="text-xl">${r.icon}</span>
+                <input type="text" id="rewName_${idx}" value="${escapeHtml(r.name)}" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-xs sm:text-sm bg-white" />
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="number" id="rewCost_${idx}" value="${r.cost}" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 font-black text-xs sm:text-sm bg-white text-center" />
+                <span class="text-xs font-black text-amber-600">⭐</span>
+                <button onclick="saveEditedReward(${idx})" class="bg-sky-600 text-white font-black px-3 py-1.5 rounded-lg text-xs">Lưu</button>
+                <button onclick="deleteRewardItem(${idx})" class="bg-rose-100 text-rose-700 font-black px-2.5 py-1.5 rounded-lg text-xs">✕</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  else if (activeParentTab === 'profilesMgmt') {
+    const thinh = window.appState.profiles.thinh;
+    const vy = window.appState.profiles.vy;
+    container.innerHTML = `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-5">
+        <h4 class="text-lg font-black text-slate-800">👧👦 Cập Nhật Thông Tin Hồ Sơ 2 Con</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${[thinh, vy].map(p => `
+            <div class="p-4 rounded-2xl border-2 ${p.id === 'thinh' ? 'border-sky-300 bg-sky-50/40' : 'border-rose-300 bg-rose-50/40'} space-y-3">
+              <div class="font-black text-base text-slate-800">${p.id === 'thinh' ? '🚀 Hồ sơ Bé Lớn' : '🦄 Hồ sơ Bé Nhỏ'}</div>
+              <div>
+                <label class="block text-xs font-black text-slate-600">Họ và tên</label>
+                <input type="text" id="profName_${p.id}" value="${escapeHtml(p.name)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-black text-slate-600">Lớp học</label>
+                  <input type="text" id="profClass_${p.id}" value="${escapeHtml(p.className)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-black text-slate-600">Tuổi</label>
+                  <input type="number" id="profAge_${p.id}" value="${p.age || 10}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-black text-slate-600">Trường học</label>
+                <input type="text" id="profSchool_${p.id}" value="${escapeHtml(p.school)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-black text-slate-600">Mục tiêu Heo Đất</label>
+                <input type="text" id="profGoal_${p.id}" value="${escapeHtml(p.piggyGoal)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+              </div>
+              <button onclick="saveStudentProfileEdit('${p.id}')" class="w-full bg-slate-800 text-white font-black py-2 rounded-xl text-xs sm:text-sm">💾 Lưu Hồ Sơ ${p.name}</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  else if (activeParentTab === 'examUpload') {
+    container.innerHTML = `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+        <h4 class="text-lg font-black text-slate-800">📥 Nạp Bộ Đề Thi / Đề Cương Mới Lên Đám Mây</h4>
+        <p class="text-xs font-bold text-slate-600">
+          Dán danh sách câu hỏi theo định dạng mỗi dòng 1 câu: <code class="bg-slate-100 px-1.5 py-0.5 rounded">Câu hỏi | Đáp án đúng | Đáp án nhiễu 1 | Đáp án nhiễu 2 | Đáp án nhiễu 3 | Giải thích</code>
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" id="upExamTitle" placeholder="Tên bộ đề (VD: Đề ôn Tiếng Việt Tuần 16)" class="border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-sm" />
+          <select id="upExamGrade" class="border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold text-sm bg-white">
+            <option value="5">Dành cho Võ Phước Thịnh (Lớp 5E1)</option>
+            <option value="1">Dành cho Võ Ái Vy (Lớp 1A8)</option>
+          </select>
+          <input type="text" id="upExamSubject" placeholder="Môn học (VD: Toán / Tiếng Việt)" class="border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-sm" />
+        </div>
+        <textarea id="upExamRaw" rows="5" placeholder="Ví dụ:&#10;Số thập phân 12,5 nhân 10 bằng bao nhiêu? | 125 | 1,25 | 1250 | 12,05 | Dịch dấu phẩy sang phải 1 chữ số&#10;Từ nào viết đúng chính tả? | ghế gỗ | gế gỗ | kế gỗ | cế gỗ | Đứng trước ê viết gh" class="w-full border-2 border-slate-300 rounded-2xl p-3 font-semibold text-sm"></textarea>
+        <button onclick="saveUploadedCustomExam()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-6 py-3 rounded-xl text-sm">
+          ☁️ Lưu Bộ Đề Lên Kho Ôn Luyện
+        </button>
+      </div>
+    `;
+  }
+
+  else if (activeParentTab === 'settings') {
+    const cfg = window.appState.subjectConfig;
+    const subjectsList = ['Toán', 'Tiếng Việt', 'Tiếng Anh', 'Tin học', 'Khoa học', 'Lịch sử & Địa lí', 'Công nghệ'];
+    container.innerHTML = `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-5">
+        <h4 class="text-lg font-black text-slate-800">⚙️ Cấu Hình Số Câu Hỏi & Thời Gian Từng Môn, Giọng Đọc & Đổi PIN (Mã Hóa SHA-256)</h4>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          ${subjectsList.map(sub => `
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-black text-sm text-sky-800">${sub}</div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-500">Số câu hỏi (2–10)</label>
+                <input type="number" id="cfgCnt_${sub}" min="2" max="10" value="${cfg[sub]?.count || 4}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-black text-sm bg-white" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-500">Số phút làm bài</label>
+                <input type="number" id="cfgMin_${sub}" min="1" max="45" value="${cfg[sub]?.minutes || 5}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-black text-sm bg-white" />
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-200">
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Đổi mã PIN mới (từ 4 ký tự)</label>
+            <input type="password" id="cfgNewPin" maxlength="6" placeholder="Để trống nếu giữ PIN cũ" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-black" />
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Giọng đọc Tiếng Việt</label>
+            <select id="cfgVoiceRegion" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-extrabold bg-white">
+              <option value="south" ${window.appState.voiceRegion === 'south' ? 'selected' : ''}>Miền Nam (Hoài My / Linh)</option>
+              <option value="north" ${window.appState.voiceRegion === 'north' ? 'selected' : ''}>Miền Bắc (An / Minh)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Kiểm tra giọng đọc</label>
+            <div class="flex gap-2">
+              <button onclick="speakText('Xin chào Phước Thịnh và Ái Vy! Chúc hai con học thật giỏi nhé!', 'vi')" class="flex-1 bg-sky-100 hover:bg-sky-200 text-sky-900 font-black py-2 rounded-xl text-xs">🔊 Việt</button>
+              <button onclick="speakText('Hello! Great job on your English practice today!', 'en')" class="flex-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-black py-2 rounded-xl text-xs">🔊 Anh</button>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="saveParentSettings()" class="bg-slate-800 hover:bg-slate-700 text-white font-black px-6 py-3 rounded-xl text-sm">
+          💾 Lưu Toàn Bộ Cài Đặt
+        </button>
+      </div>
+    `;
+  }
+}
+
+export function registerParentActions({ renderAll, playSound }) {
+  window.openParentModal = () => {
+    document.getElementById('parentModal').classList.remove('hidden');
+    document.getElementById('parentPinGate').classList.remove('hidden');
+    document.getElementById('parentDashboardBody').classList.add('hidden');
+    document.getElementById('parentPinInput').value = '';
+    document.getElementById('pinErrorMsg').classList.add('hidden');
+    setTimeout(() => document.getElementById('parentPinInput').focus(), 100);
+  };
+
+  window.closeParentModal = () => {
+    document.getElementById('parentModal').classList.add('hidden');
+  };
+
+  window.verifyParentPin = async () => {
+    const entered = document.getElementById('parentPinInput').value.trim();
+    const ok = await verifyAndMigratePin(entered);
+    if (ok) {
+      document.getElementById('parentPinGate').classList.add('hidden');
+      document.getElementById('parentDashboardBody').classList.remove('hidden');
+      renderParentTab();
+    } else {
+      document.getElementById('pinErrorMsg').classList.remove('hidden');
+      playSound('wrong');
+    }
+  };
+
+  window.switchParentTab = (tabName) => {
+    activeParentTab = tabName;
+    renderParentTab();
+  };
+
+  window.approvePendingItem = (reqId) => {
+    const idx = window.appState.pendingApprovals.findIndex(i => i.id === reqId);
+    if (idx === -1) return;
+    const item = window.appState.pendingApprovals[idx];
+    const st = window.appState.profiles[item.studentId];
+
+    if (item.category === 'piggy') {
+      st.piggyBalance += Number(item.amount);
+      st.piggyLogs.unshift({
+        id: 'plog_' + Date.now(),
+        type: 'deposit',
+        amount: Number(item.amount),
+        source: item.source,
+        note: item.note,
+        status: 'approved',
+        date: new Date().toLocaleDateString('vi-VN')
+      });
+      showToast(`Đã xác nhận +${Number(item.amount).toLocaleString('vi-VN')}đ vào Heo Đất của ${st.name}!`, 'emerald');
+    } else {
+      st.stars += Number(item.stars);
+      st.starLogs.unshift({
+        id: 'slog_' + Date.now(),
+        delta: Number(item.stars),
+        reason: item.title,
+        date: new Date().toLocaleDateString('vi-VN'),
+        by: 'Ba Mẹ duyệt'
+      });
+      showToast(`Đã duyệt +${item.stars}⭐ cho ${st.name}!`, 'emerald');
+    }
+
+    window.appState.pendingApprovals.splice(idx, 1);
+    playSound('star');
+    saveStateToCloud({ studentId: st.id, includeFamily: true });
+    renderAll();
+    renderParentTab();
+  };
+
+  window.rejectPendingItem = (reqId) => {
+    window.appState.pendingApprovals = window.appState.pendingApprovals.filter(i => i.id !== reqId);
+    saveStateToCloud({ includeFamily: true });
+    renderAll();
+    renderParentTab();
+    showToast('Đã từ chối yêu cầu.', 'rose');
+  };
+
+  window.applyManualStarChange = () => {
+    const childId = document.getElementById('pStarChild').value;
+    const customRaw = document.getElementById('pStarCustomNum').value.trim();
+    const delta = customRaw !== '' ? Number(customRaw) : Number(document.getElementById('pStarDelta').value);
+    if (!delta || isNaN(delta)) {
+      showToast('Ba mẹ vui lòng chọn hoặc nhập số Sao hợp lệ!', 'rose');
+      return;
+    }
+    const customReason = document.getElementById('pStarReason').value.trim();
+    const selectText = document.getElementById('pStarDelta').selectedOptions[0].text;
+    const reason = customReason || selectText;
+
+    const st = window.appState.profiles[childId];
+    st.stars = Math.max(0, st.stars + delta);
+    st.starLogs.unshift({
+      id: 'mstar_' + Date.now(),
+      delta,
+      reason,
+      date: new Date().toLocaleDateString('vi-VN'),
+      by: 'Ba Mẹ'
+    });
+
+    playSound(delta > 0 ? 'star' : 'wrong');
+    saveStateToCloud({ studentId: childId });
+    renderAll();
+    renderParentTab();
+    showToast(`Đã cập nhật ${delta > 0 ? '+' + delta : delta}⭐ cho ${st.name}!`, delta > 0 ? 'emerald' : 'rose');
+  };
+
+  window.saveSharedGoalSettings = () => {
+    const title = document.getElementById('sgTitleInput').value.trim();
+    const targetStars = Math.max(10, Number(document.getElementById('sgTargetInput').value) || 100);
+    if (!title) {
+      showToast('Ba mẹ vui lòng nhập tên mục tiêu chung!', 'rose');
+      return;
+    }
+    window.appState.sharedGoal.title = title;
+    window.appState.sharedGoal.targetStars = targetStars;
+    saveStateToCloud({ includeFamily: true });
+    renderAll();
+    renderParentTab();
+    showToast('Đã cập nhật Mục tiêu chung đoàn kết cho hai con!', 'emerald');
+  };
+
+  window.applyParentPiggyTransaction = () => {
+    const childId = document.getElementById('pPiggyChild').value;
+    const type = document.getElementById('pPiggyType').value;
+    const amount = Number(document.getElementById('pPiggyAmount').value);
+    const note = document.getElementById('pPiggyNote').value.trim() || (type === 'deposit' ? 'Ba mẹ gửi tiết kiệm cho con' : 'Rút tiền mua quà mục tiêu');
+
+    if (!amount || amount <= 0) {
+      showToast('Ba mẹ vui lòng nhập số tiền hợp lệ!', 'rose');
+      return;
+    }
+
+    const st = window.appState.profiles[childId];
+    if (type === 'withdraw' && amount > st.piggyBalance) {
+      showToast('Số dư Heo Đất hiện tại không đủ để rút khoản này!', 'rose');
+      return;
+    }
+
+    st.piggyBalance += (type === 'deposit' ? amount : -amount);
+    st.piggyLogs.unshift({
+      id: 'ppig_' + Date.now(),
+      type,
+      amount,
+      source: type === 'deposit' ? 'Ba mẹ nhập trực tiếp' : 'Rút tiền tiết kiệm',
+      note,
+      status: 'approved',
+      date: new Date().toLocaleDateString('vi-VN')
+    });
+
+    playSound('star');
+    saveStateToCloud({ studentId: childId });
+    renderAll();
+    renderParentTab();
+    showToast(`Đã cập nhật sổ tiết kiệm của ${st.name}!`, 'emerald');
+  };
+
+  window.addNewRewardItem = () => {
+    const icon = document.getElementById('newRewIcon').value.trim() || '🎁';
+    const name = document.getElementById('newRewName').value.trim();
+    const cost = Math.max(1, Number(document.getElementById('newRewCost').value) || 15);
+    if (!name) {
+      showToast('Ba mẹ nhập tên phần quà mới nhé!', 'rose');
+      return;
+    }
+    window.appState.rewardsCatalog.unshift({ id: 'rc_' + Date.now(), icon, name, cost, tag: 'Gia đình' });
+    saveStateToCloud({ includeFamily: true });
+    renderAll();
+    renderParentTab();
+    showToast('Đã thêm phần quà mới vào cửa hàng!', 'emerald');
+  };
+
+  window.saveEditedReward = (idx) => {
+    const name = document.getElementById(`rewName_${idx}`).value.trim();
+    const cost = Math.max(1, Number(document.getElementById(`rewCost_${idx}`).value) || 10);
+    if (!name) return;
+    window.appState.rewardsCatalog[idx].name = name;
+    window.appState.rewardsCatalog[idx].cost = cost;
+    saveStateToCloud({ includeFamily: true });
+    renderAll();
+    showToast('Đã cập nhật phần quà!', 'emerald');
+  };
+
+  window.deleteRewardItem = (idx) => {
+    window.appState.rewardsCatalog.splice(idx, 1);
+    saveStateToCloud({ includeFamily: true });
+    renderAll();
+    renderParentTab();
+    showToast('Đã xóa phần quà.', 'amber');
+  };
+
+  window.saveStudentProfileEdit = (pid) => {
+    const st = window.appState.profiles[pid];
+    st.name = document.getElementById(`profName_${pid}`).value.trim() || st.name;
+    st.className = document.getElementById(`profClass_${pid}`).value.trim() || st.className;
+    st.age = Number(document.getElementById(`profAge_${pid}`).value) || st.age;
+    st.school = document.getElementById(`profSchool_${pid}`).value.trim() || st.school;
+    st.piggyGoal = document.getElementById(`profGoal_${pid}`).value.trim() || st.piggyGoal;
+    saveStateToCloud({ studentId: pid });
+    renderAll();
+    renderParentTab();
+    showToast(`Đã lưu hồ sơ của ${st.name}!`, 'emerald');
+  };
+
+  window.saveUploadedCustomExam = () => {
+    const title = document.getElementById('upExamTitle').value.trim();
+    const grade = Number(document.getElementById('upExamGrade').value);
+    const subject = document.getElementById('upExamSubject').value.trim() || 'Ôn Tập Tổng Hợp';
+    const raw = document.getElementById('upExamRaw').value.trim();
+
+    if (!title || !raw) {
+      showToast('Ba mẹ nhập tên bộ đề và danh sách câu hỏi nhé!', 'rose');
+      return;
+    }
+
+    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    const questions = [];
+    for (const line of lines) {
+      const parts = line.split('|').map(p => p.trim());
+      if (parts.length >= 3) {
+        const [question, answer, ...rest] = parts;
+        const explanation = rest.length >= 4 ? rest.pop() : '';
+        const options = [answer, ...rest.slice(0, 3)];
+        questions.push({ question, answer, options, explanation });
+      }
+    }
+
+    if (questions.length === 0) {
+      showToast('Định dạng câu hỏi chưa đúng (cần có dấu | ngăn cách câu hỏi và đáp án).', 'rose');
+      return;
+    }
+
+    window.appState.customExams.unshift({ id: 'cex_' + Date.now(), title, grade, subject, questions });
+    saveStateToCloud({ includeFamily: true });
+    renderAll();
+    showToast(`Đã nạp thành công bộ đề "${title}" (${questions.length} câu)!`, 'emerald');
+  };
+
+  window.saveParentSettings = async () => {
+    const subjectsList = ['Toán', 'Tiếng Việt', 'Tiếng Anh', 'Tin học', 'Khoa học', 'Lịch sử & Địa lí', 'Công nghệ'];
+    subjectsList.forEach(sub => {
+      const cntEl = document.getElementById(`cfgCnt_${sub}`);
+      const minEl = document.getElementById(`cfgMin_${sub}`);
+      if (cntEl && minEl) {
+        const cnt = Math.max(2, Math.min(10, Number(cntEl.value) || 4));
+        const min = Math.max(1, Math.min(45, Number(minEl.value) || 5));
+        window.appState.subjectConfig[sub] = { count: cnt, minutes: min };
+      }
+    });
+
+    const voiceEl = document.getElementById('cfgVoiceRegion');
+    if (voiceEl) window.appState.voiceRegion = voiceEl.value;
+
+    const newPin = document.getElementById('cfgNewPin').value.trim();
+    if (newPin.length >= 4) {
+      await updateParentPin(newPin);
+      document.getElementById('cfgNewPin').value = '';
+    } else {
+      await saveStateToCloud({ includeFamily: true });
+    }
+
+    renderAll();
+    showToast('Đã lưu cài đặt hệ thống và đồng bộ lên đám mây!', 'emerald');
+  };
+}

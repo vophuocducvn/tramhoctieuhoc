@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --grid-color: rgba(14, 165, 233, 0.14);
+  --grid-sub: rgba(14, 165, 233, 0.06);
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-sub) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-sub) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 10px 10px, 10px 10px;
+  color: #1e293b;
+  overflow-x: hidden;
+}
+
+.notebook-card {
+  background: rgba(255, 255, 255, 0.97);
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 5px 0 #cbd5e1;
+  border-radius: 1.25rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.notebook-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #94a3b8;
+}
+
+.btn-3d {
+  transition: all 0.12s ease;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.22);
+}
+
+.btn-3d:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22);
+}
+
+.nav-pill {
+  font-size: 0.98rem;
+  font-weight: 800;
+  padding: 0.65rem 0.75rem;
+  border-radius: 1rem;
+  border: 2px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.nav-pill.active-thinh {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0369a1;
+  box-shadow: 0 4px 0 #0369a1;
+}
+
+.nav-pill.active-vy {
+  background: #e11d48;
+  color: #ffffff;
+  border-color: #be123c;
+  box-shadow: 0 4px 0 #be123c;
+}
+
+.nav-pill.inactive {
+  background: #f8fafc;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.nav-pill.inactive:hover {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float {
+  animation: floatSlow 3s ease-in-out infinite;
+}
+
+@keyframes auraSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.06); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.pet-aura {
+  animation: auraSpin 9s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes pulseUrgent {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.urgent-timer {
+  animation: pulseUrgent 0.75s infinite;
+}
+
+#floatingQuizTimer {
+  position: fixed;
+  top: 5.5rem;
+  right: 1rem;
+  z-index: 45;
+}

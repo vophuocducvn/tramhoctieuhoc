@@ -1,0 +1,241 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // App: Trạm Học Tập Thông Minh Tiểu Học (Family learning web app
+    // for 2 siblings without Firebase Auth sign-in; request.auth == null).
+    //
+    // Collection: families
+    // Document ID: 'gia_dinh_duc_vo' (strictly this single document ID)
+    // Fields (all optional on partial setDoc(..., { merge: true }) / updateDoc):
+    //   - parentPinHash: string (64-char SHA-256 hex)
+    //   - voiceRegion: string ('south' | 'north')
+    //   - subjectConfig: map (max 30 keys)
+    //   - rewardsCatalog: list (max 100 items)
+    //   - sharedGoal: map (max 20 keys)
+    //   - pendingApprovals: list (max 200 items)
+    //   - customExams: list (max 200 items)
+    //   - profiles: map or list (optional legacy migration field, max 10 entries)
+    //   - stars: number (optional legacy migration field, 0..10000000)
+    //   - streak: number (optional legacy migration field, 0..100000)
+    //   - freezes: number (optional legacy migration field, 0..10000)
+    //   - updatedAt: timestamp | string (1..50 chars) | number (optional)
+    //
+    // Collection: families/gia_dinh_duc_vo/students
+    // Document ID: 'thinh' | 'vy' (strictly these two student IDs)
+    // Fields (all optional on partial setDoc(..., { merge: true }) / updateDoc):
+    //   - id: string (must equal document studentId: 'thinh' | 'vy')
+    //   - name: string (1..60 chars)
+    //   - age: number (4..25)
+    //   - className: string (1..30 chars)
+    //   - grade: int (1, 2, 3, 4, or 5)
+    //   - school: string (0..120 chars)
+    //   - stars: number (0..10000000)
+    //   - streak: number (0..100000)
+    //   - freezes: number (0..10000)
+    //   - lastActiveDate: string (0..40 chars) | null
+    //   - companionId: string (1..50 chars) | null
+    //   - companionLevels: map (max 50 keys)
+    //   - dailyTasks: map (max 30 keys) | list (max 50 items)
+    //   - totalQuestionsAnswered: number (0..10000000)
+    //   - totalCorrectAnswers: number (0..10000000)
+    //   - wrongQuestions: list (max 500 items)
+    //   - essays: list (max 300 items)
+    //   - starLogs: list (max 500 items)
+    //   - piggyBalance: number (0..1000000000)
+    //   - piggyGoal: map (max 20 keys) | number (0..1000000000) | null
+    //   - piggyLogs: list (max 500 items)
+    //   - redeemedRewards: list (max 500 items)
+    //   - examHistory: list (max 500 items)
+    //   - updatedAt: timestamp | string (1..50 chars) | number (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAllowedFamily(familyId) {
+      return familyId == 'gia_dinh_duc_vo';
+    }
+
+    function isAllowedStudent(studentId) {
+      return studentId in ['thinh', 'vy'];
+    }
+
+    function hasOnlyAllowedFields(data, allowedFields) {
+      return data.keys().hasOnly(allowedFields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidNumberRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    function isValidOptionalNumberRange(data, field, minVal, maxVal) {
+      return !(field in data) || isValidNumberRange(data[field], minVal, maxVal);
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) || isValidList(data[field], maxSize);
+    }
+
+    function isValidOptionalMap(data, field, maxKeys) {
+      return !(field in data) || (data[field] is map && data[field].keys().size() <= maxKeys);
+    }
+
+    function isValidPinHash(val) {
+      return val is string && val.size() == 64 && val.matches('^[0-9a-fA-F]{64}$');
+    }
+
+    function isValidOptionalTimestampOrString(data, field) {
+      return !(field in data) ||
+             data[field] is timestamp ||
+             isValidString(data[field], 1, 50) ||
+             data[field] is number;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidFamily(data) {
+      let allowedFields = [
+        'parentPinHash',
+        'voiceRegion',
+        'subjectConfig',
+        'rewardsCatalog',
+        'sharedGoal',
+        'pendingApprovals',
+        'customExams',
+        'profiles',
+        'stars',
+        'streak',
+        'freezes',
+        'updatedAt'
+      ];
+
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             (!('parentPinHash' in data) || isValidPinHash(data.parentPinHash)) &&
+             (!('voiceRegion' in data) || (data.voiceRegion is string && data.voiceRegion in ['south', 'north'])) &&
+             isValidOptionalMap(data, 'subjectConfig', 30) &&
+             isValidOptionalList(data, 'rewardsCatalog', 100) &&
+             isValidOptionalMap(data, 'sharedGoal', 20) &&
+             isValidOptionalList(data, 'pendingApprovals', 200) &&
+             isValidOptionalList(data, 'customExams', 200) &&
+             (!('profiles' in data) ||
+               (data.profiles is map && data.profiles.keys().size() <= 10) ||
+               isValidList(data.profiles, 10)) &&
+             isValidOptionalNumberRange(data, 'stars', 0, 10000000) &&
+             isValidOptionalNumberRange(data, 'streak', 0, 100000) &&
+             isValidOptionalNumberRange(data, 'freezes', 0, 10000) &&
+             isValidOptionalTimestampOrString(data, 'updatedAt');
+    }
+
+    function isValidStudent(data, studentId) {
+      let allowedFields = [
+        'id',
+        'name',
+        'age',
+        'className',
+        'grade',
+        'school',
+        'stars',
+        'streak',
+        'freezes',
+        'lastActiveDate',
+        'companionId',
+        'companionLevels',
+        'dailyTasks',
+        'totalQuestionsAnswered',
+        'totalCorrectAnswers',
+        'wrongQuestions',
+        'essays',
+        'starLogs',
+        'piggyBalance',
+        'piggyGoal',
+        'piggyLogs',
+        'redeemedRewards',
+        'examHistory',
+        'updatedAt'
+      ];
+
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             (!('id' in data) || (data.id is string && data.id == studentId)) &&
+             isValidOptionalString(data, 'name', 1, 60) &&
+             isValidOptionalNumberRange(data, 'age', 4, 25) &&
+             isValidOptionalString(data, 'className', 1, 30) &&
+             (!('grade' in data) || (data.grade is int && data.grade in [1, 2, 3, 4, 5])) &&
+             isValidOptionalString(data, 'school', 0, 120) &&
+             isValidOptionalNumberRange(data, 'stars', 0, 10000000) &&
+             isValidOptionalNumberRange(data, 'streak', 0, 100000) &&
+             isValidOptionalNumberRange(data, 'freezes', 0, 10000) &&
+             (!('lastActiveDate' in data) || data.lastActiveDate == null || isValidString(data.lastActiveDate, 0, 40)) &&
+             (!('companionId' in data) || data.companionId == null || isValidString(data.companionId, 1, 50)) &&
+             isValidOptionalMap(data, 'companionLevels', 50) &&
+             (!('dailyTasks' in data) ||
+               (data.dailyTasks is map && data.dailyTasks.keys().size() <= 30) ||
+               isValidList(data.dailyTasks, 50)) &&
+             isValidOptionalNumberRange(data, 'totalQuestionsAnswered', 0, 10000000) &&
+             isValidOptionalNumberRange(data, 'totalCorrectAnswers', 0, 10000000) &&
+             isValidOptionalList(data, 'wrongQuestions', 500) &&
+             isValidOptionalList(data, 'essays', 300) &&
+             isValidOptionalList(data, 'starLogs', 500) &&
+             isValidOptionalNumberRange(data, 'piggyBalance', 0, 1000000000) &&
+             (!('piggyGoal' in data) ||
+               data.piggyGoal == null ||
+               (data.piggyGoal is map && data.piggyGoal.keys().size() <= 20) ||
+               isValidNumberRange(data.piggyGoal, 0, 1000000000)) &&
+             isValidOptionalList(data, 'piggyLogs', 500) &&
+             isValidOptionalList(data, 'redeemedRewards', 500) &&
+             isValidOptionalList(data, 'examHistory', 500) &&
+             isValidOptionalTimestampOrString(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /families/{familyId} {
+      allow read: if isAllowedFamily(familyId);
+      allow create: if isAllowedFamily(familyId) && isValidFamily(request.resource.data);
+      allow update: if isAllowedFamily(familyId) && isValidFamily(request.resource.data);
+      allow delete: if false;
+
+      match /students/{studentId} {
+        allow read: if isAllowedFamily(familyId) && isAllowedStudent(studentId);
+        allow create: if isAllowedFamily(familyId) &&
+                         isAllowedStudent(studentId) &&
+                         isValidStudent(request.resource.data, studentId);
+        allow update: if isAllowedFamily(familyId) &&
+                         isAllowedStudent(studentId) &&
+                         isValidStudent(request.resource.data, studentId);
+        allow delete: if false;
+      }
+    }
+  }
+}

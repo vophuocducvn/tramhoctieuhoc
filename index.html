@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trạm Học Tập Thông Minh Tiểu Học (Lớp 1 - Lớp 5) — Trường Tiểu học Cái Khế</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Floating Countdown Timer during Quiz / Mock Exam -->
+  <div id="floatingQuizTimer" class="hidden">
+    <div id="floatingTimerBox" class="bg-amber-50 border-2 border-amber-400 text-amber-900 px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 font-black text-base sm:text-lg">
+      <span>⏱️</span>
+      <span id="floatingTimerText">05:00</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="brandBadge" class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-2xl font-black shadow-md">🏫</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black text-slate-800 leading-tight">TRẠM HỌC TẬP THÔNG MINH</h1>
+            <span id="syncIndicator" class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> Đang kết nối Cloud...
+            </span>
+          </div>
+          <p class="text-xs font-bold text-slate-500">Trường Tiểu học Cái Khế • Gia đình Đức - Võ</p>
+        </div>
+      </div>
+
+      <!-- 2 Siblings Profile Switcher -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-2xl border-2 border-slate-300 gap-1">
+        <button onclick="switchProfile('thinh')" id="btnProfileThinh" class="flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow">
+          <span class="text-lg" id="hdrAvatarThinh">🤖</span>
+          <div class="text-left leading-tight">
+            <div id="hdrNameThinh">Võ Phước Thịnh</div>
+            <div class="text-[11px] opacity-90"><span id="hdrClassThinh">5E1</span> • <span id="headerStarsThinh">28</span> ⭐ • 🔥<span id="headerStreakThinh">2</span></div>
+          </div>
+        </button>
+        <button onclick="switchProfile('vy')" id="btnProfileVy" class="flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all text-slate-700 hover:bg-white">
+          <span class="text-lg" id="hdrAvatarVy">🐴</span>
+          <div class="text-left leading-tight">
+            <div id="hdrNameVy">Võ Ái Vy</div>
+            <div class="text-[11px] opacity-80"><span id="hdrClassVy">1A8</span> • <span id="headerStarsVy">10</span> ⭐ • 🔥<span id="headerStreakVy">1</span></div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Active Student Stats -->
+      <div class="hidden lg:flex items-center gap-2.5 bg-amber-50 border-2 border-amber-300 px-3 py-1 rounded-2xl">
+        <div class="text-center">
+          <div class="text-[10px] font-extrabold text-amber-700 uppercase">Sao</div>
+          <div class="text-base font-black text-amber-600"><span id="activeStarsDisplay">28</span> ⭐</div>
+        </div>
+        <div class="w-px h-6 bg-amber-300"></div>
+        <div class="text-center">
+          <div class="text-[10px] font-extrabold text-rose-700 uppercase">Streak</div>
+          <div class="text-base font-black text-rose-600">🔥<span id="activeStreakDisplay">2</span></div>
+        </div>
+        <div class="w-px h-6 bg-amber-300"></div>
+        <div class="text-center">
+          <div class="text-[10px] font-extrabold text-sky-700 uppercase">Freeze</div>
+          <div class="text-base font-black text-sky-600">❄️<span id="activeFreezeDisplay">2</span></div>
+        </div>
+        <div class="w-px h-6 bg-amber-300"></div>
+        <div class="text-center">
+          <div class="text-[10px] font-extrabold text-emerald-700 uppercase">Heo đất</div>
+          <div class="text-base font-black text-emerald-600"><span id="activeMoneyDisplay">200.000</span>đ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Balanced 2-Row x 4-Column Main Menu -->
+    <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-3 pt-1">
+      <div id="mainNavBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button onclick="switchTab('roadmap')" data-tab="roadmap" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">🏠 Lộ Trình Ngày</button>
+        <button onclick="switchTab('exambank')" data-tab="exambank" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">🎯 Ôn Thi Cuối Kỳ I</button>
+        <button onclick="switchTab('practice')" data-tab="practice" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">✍️ Luyện Tập Các Môn</button>
+        <button onclick="switchTab('skills')" data-tab="skills" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">📓 Sổ Tay & Luyện Nói</button>
+        <button onclick="switchTab('habitsPiggy')" data-tab="habitsPiggy" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">🌟 Nếp Sống & Heo Đất</button>
+        <button onclick="switchTab('compare')" data-tab="compare" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">🏆 Thi Đua Anh Em</button>
+        <button onclick="switchTab('rewards')" data-tab="rewards" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">🎁 Cửa Hàng & Thú Cưng</button>
+        <button onclick="openParentModal()" class="btn-3d w-full bg-slate-800 hover:bg-slate-700 text-white font-extrabold px-3 py-2 rounded-2xl text-xs sm:text-base flex items-center justify-center gap-1.5 border-2 border-slate-900">
+          <span>🔐</span>
+          <span>Góc Phụ Huynh</span>
+          <span id="pendingBadgeCount" class="hidden bg-rose-500 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Companion & Real-Time Exam Countdown Banner -->
+  <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4">
+    <div id="heroBanner" class="notebook-card p-4 sm:p-5 bg-gradient-to-r from-sky-50 via-white to-indigo-50 border-sky-300 flex flex-col lg:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="relative shrink-0">
+          <div id="heroAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-sky-100 border-2 border-sky-400 flex items-center justify-center text-4xl sm:text-5xl animate-float shadow-sm">
+            🤖
+          </div>
+          <span id="heroCompLevelBadge" class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-white shadow">Cấp 1</span>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="heroClassBadge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-sky-600 text-white">LỚP 5E1 • TIỂU HỌC CÁI KHẾ</span>
+            <span id="heroCompTitleBadge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-100 text-indigo-800 border border-indigo-300">🤖 Robot Khởi Đầu</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-300">🔥 Chuỗi <span id="heroStreak">2</span> ngày • ❄️ <span id="heroFreezes">2</span> Freeze</span>
+          </div>
+          <h2 id="heroGreeting" class="text-lg sm:text-2xl font-black text-slate-800 mt-1.5">Chào Võ Phước Thịnh! Hôm nay con sẵn sàng chinh phục kiến thức chưa?</h2>
+          <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">
+            Đã hoàn thành: <span class="text-sky-700 font-black" id="heroAnsweredCount">0</span> câu • Tỷ lệ đúng: <span class="text-emerald-600 font-black" id="heroAccuracy">100%</span> • Cần ôn lại: <span class="text-amber-600 font-black" id="heroWrongPoolCount">0</span> câu
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white border-2 border-indigo-300 px-4 py-3 rounded-2xl shadow-sm shrink-0 w-full lg:w-auto">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-black text-indigo-700 uppercase tracking-wide">⏳ Đếm ngược Thi Cuối Kỳ I (05/01/2027)</span>
+          <button onclick="switchTab('exambank')" class="text-[11px] font-black text-rose-600 underline hover:text-rose-800">Luyện đề ngay ➔</button>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-indigo-600 text-white rounded-xl px-2.5 py-1">
+            <div id="cdDays" class="text-lg sm:text-xl font-black leading-none">30</div>
+            <div class="text-[10px] font-bold opacity-90">Ngày</div>
+          </div>
+          <div class="bg-sky-600 text-white rounded-xl px-2.5 py-1">
+            <div id="cdHours" class="text-lg sm:text-xl font-black leading-none">00</div>
+            <div class="text-[10px] font-bold opacity-90">Giờ</div>
+          </div>
+          <div class="bg-emerald-600 text-white rounded-xl px-2.5 py-1">
+            <div id="cdMinutes" class="text-lg sm:text-xl font-black leading-none">00</div>
+            <div class="text-[10px] font-bold opacity-90">Phút</div>
+          </div>
+          <div class="bg-amber-500 text-white rounded-xl px-2.5 py-1">
+            <div id="cdSeconds" class="text-lg sm:text-xl font-black leading-none">00</div>
+            <div class="text-[10px] font-bold opacity-90">Giây</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main id="mainContent" class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex-1"></main>
+
+  <!-- Footer -->
+  <footer class="bg-white/90 border-t-2 border-slate-200 py-4 px-4 mt-8 text-center text-xs sm:text-sm font-bold text-slate-500">
+    Trạm Học Tập Thông Minh Tiểu Học (Lớp 1 – Lớp 5) • Trường Tiểu học Cái Khế • Đồng bộ Cloud Firestore (Tách riêng hồ sơ 2 bé)
+  </footer>
+
+  <!-- Parent Corner Modal (PIN Protected) -->
+  <div id="parentModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
+    <div class="bg-white border-2 border-slate-300 rounded-3xl max-w-5xl w-full max-h-[93vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-slate-800 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🔐</span>
+          <div>
+            <h3 class="text-base sm:text-xl font-black">GÓC PHỤ HUYNH — QUẢN LÝ, PHÊ DUYỆT & CẤU HÌNH</h3>
+            <p class="text-xs text-slate-300 font-semibold">Gia đình Đức - Võ • Đồng bộ tách riêng từng bé lên Cloud Firestore</p>
+          </div>
+        </div>
+        <button onclick="closeParentModal()" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-rose-600 text-white font-black text-xl flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="parentPinGate" class="p-8 text-center max-w-md mx-auto my-auto">
+        <div class="text-5xl mb-3">🛡️</div>
+        <h4 class="text-xl font-black text-slate-800 mb-1">Nhập Mã PIN Phụ Huynh</h4>
+        <p class="text-sm font-bold text-slate-500 mb-5">Mã PIN bảo mật được mã hóa SHA-256 trên Cloud</p>
+        <input type="password" id="parentPinInput" maxlength="6" placeholder="••••" class="w-48 text-center text-3xl tracking-widest font-black border-2 border-slate-300 focus:border-sky-500 rounded-2xl py-3 px-4 outline-none mb-3" onkeydown="if(event.key==='Enter') verifyParentPin()" />
+        <div id="pinErrorMsg" class="text-rose-600 font-extrabold text-sm mb-3 hidden">Mã PIN chưa đúng, ba mẹ thử lại nhé!</div>
+        <div>
+          <button onclick="verifyParentPin()" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-black px-8 py-3 rounded-2xl text-base">Mở Khóa Góc Ba Mẹ</button>
+        </div>
+      </div>
+
+      <!-- Parent Dashboard Body -->
+      <div id="parentDashboardBody" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-slate-50">
+        <div class="flex flex-wrap gap-2 border-b-2 border-slate-200 pb-3">
+          <button onclick="switchParentTab('approvals')" data-ptab="approvals" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-sky-600 text-white">✅ Duyệt Bài & Việc Tốt (<span id="pTabPendingCount">0</span>)</button>
+          <button onclick="switchParentTab('examHistory')" data-ptab="examHistory" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">📊 Bảng Điểm Thi Thử</button>
+          <button onclick="switchParentTab('starControl')" data-ptab="starControl" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">⭐ Cộng / Trừ Sao</button>
+          <button onclick="switchParentTab('sharedGoalMgmt')" data-ptab="sharedGoalMgmt" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">🤝 Mục Tiêu Chung</button>
+          <button onclick="switchParentTab('piggyControl')" data-ptab="piggyControl" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">🐷 Heo Đất</button>
+          <button onclick="switchParentTab('rewardsMgmt')" data-ptab="rewardsMgmt" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">🎁 Quà Thưởng</button>
+          <button onclick="switchParentTab('profilesMgmt')" data-ptab="profilesMgmt" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">👧👦 Hồ Sơ 2 Con</button>
+          <button onclick="switchParentTab('examUpload')" data-ptab="examUpload" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">📥 Nạp Đề Mới</button>
+          <button onclick="switchParentTab('settings')" data-ptab="settings" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">⚙️ Cấu Hình & PIN</button>
+        </div>
+        <div id="parentTabContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

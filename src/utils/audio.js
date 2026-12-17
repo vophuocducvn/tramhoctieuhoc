@@ -1,0 +1,159 @@
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx && typeof window !== 'undefined') {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  return audioCtx;
+}
+
+export function playSound(type) {
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    const now = ctx.currentTime;
+
+    if (type === 'correct') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.1);
+      osc.frequency.setValueAtTime(783.99, now + 0.2);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.setValueAtTime(180, now + 0.15);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    } else if (type === 'star') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(880, now + 0.12);
+      osc.frequency.setValueAtTime(1174.66, now + 0.24);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+      osc.start(now);
+      osc.stop(now + 0.55);
+    } else if (type === 'warning') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.setValueAtTime(880, now + 0.2);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+      osc.start(now);
+      osc.stop(now + 0.4);
+    }
+  } catch (e) {}
+}
+
+let cachedVoices = [];
+export let fallbackAudioEl = null;
+
+export function loadBrowserVoices() {
+  if ('speechSynthesis' in window) {
+    cachedVoices = window.speechSynthesis.getVoices();
+  }
+}
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  loadBrowserVoices();
+  window.speechSynthesis.onvoiceschanged = loadBrowserVoices;
+}
+
+function normalizeVietnameseMathSpeech(text) {
+  return String(text)
+    .replace(/(\d+),(\d+)/g, '$1 phẩy $2')
+    .replace(/km²/g, 'ki-lô-mét vuông')
+    .replace(/m²/g, 'mét vuông')
+    .replace(/dm²/g, 'đề-xi-mét vuông')
+    .replace(/cm²/g, 'xăng-ti-mét vuông')
+    .replace(/ha\b/g, 'héc-ta')
+    .replace(/Scratch/gi, 'Sờ-cờ-rát')
+    .replace(/\s*:\s*/g, ' chia ')
+    .replace(/\s*×\s*/g, ' nhân ')
+    .replace(/\s*=\s*/g, ' bằng ');
+}
+
+export function stopAllSpeech() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  if (fallbackAudioEl) {
+    fallbackAudioEl.pause();
+    fallbackAudioEl = null;
+  }
+}
+
+function playGoogleTTSFallback(cleanText, langCode, onEndCallback) {
+  try {
+    const chunks = cleanText.match(/.{1,170}(\s|$|,|\.)/g) || [cleanText];
+    let idx = 0;
+    const playNext = () => {
+      if (idx >= chunks.length) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      const part = encodeURIComponent(chunks[idx].trim());
+      idx++;
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${langCode}&q=${part}`;
+      fallbackAudioEl = new Audio(url);
+      fallbackAudioEl.onended = playNext;
+      fallbackAudioEl.onerror = () => { if (onEndCallback) onEndCallback(); };
+      fallbackAudioEl.play().catch(() => { if (onEndCallback) onEndCallback(); });
+    };
+    playNext();
+  } catch (e) {
+    if (onEndCallback) onEndCallback();
+  }
+}
+
+export function speakText(rawText, lang = 'vi', onEndCallback = null) {
+  stopAllSpeech();
+  const text = lang === 'vi' ? normalizeVietnameseMathSpeech(rawText) : rawText;
+
+  if (!('speechSynthesis' in window)) {
+    playGoogleTTSFallback(text, lang === 'en' ? 'en-US' : 'vi', onEndCallback);
+    return;
+  }
+
+  loadBrowserVoices();
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  if (lang === 'en') {
+    utterance.lang = 'en-US';
+    utterance.rate = 0.92;
+    const enVoice = cachedVoices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Jenny')))
+      || cachedVoices.find(v => v.lang.startsWith('en'));
+    if (enVoice) utterance.voice = enVoice;
+    utterance.onend = () => { if (onEndCallback) onEndCallback(); };
+    utterance.onerror = () => playGoogleTTSFallback(text, 'en-US', onEndCallback);
+    window.speechSynthesis.speak(utterance);
+  } else {
+    utterance.lang = 'vi-VN';
+    utterance.rate = 0.95;
+    utterance.pitch = 1.05;
+    const viVoices = cachedVoices.filter(v => v.lang.toLowerCase().includes('vi'));
+    if (viVoices.length > 0) {
+      const region = window.appState?.voiceRegion || 'south';
+      const southVoice = region === 'north'
+        ? viVoices.find(v => /an|minh|north|bắc/i.test(v.name)) || viVoices[0]
+        : viVoices.find(v => /hoaimy|linh|mai|southern|nam|google/i.test(v.name)) || viVoices[0];
+      utterance.voice = southVoice;
+      utterance.onend = () => { if (onEndCallback) onEndCallback(); };
+      utterance.onerror = () => playGoogleTTSFallback(text, 'vi', onEndCallback);
+      window.speechSynthesis.speak(utterance);
+    } else {
+      playGoogleTTSFallback(text, 'vi', onEndCallback);
+    }
+  }
+}
