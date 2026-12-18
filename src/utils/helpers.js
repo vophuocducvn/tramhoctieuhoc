@@ -47,21 +47,41 @@ export function showToast(msg, color = 'sky') {
   }, 3600);
 }
 
-const EXAM_TARGET_DATE = new Date('2027-01-05T07:30:00+07:00').getTime();
+export const OFFICIAL_EXAM_SCHEDULE = [
+  { date: '2026-12-28T07:30:00+07:00', dayLabel: 'Thứ Hai 28/12', session: 'Sáng 07:30 – 08:10', subject: 'Tiếng Anh', title: 'Tiếng Anh lớp 5', grades: [5], duration: '40 phút' },
+  { date: '2026-12-28T14:00:00+07:00', dayLabel: 'Thứ Hai 28/12', session: 'Chiều 14:00 – 14:40', subject: 'Lịch sử & Địa lí', title: 'Lịch sử và Địa lí lớp 4, 5', grades: [5], duration: '40 phút' },
+  { date: '2026-12-29T14:00:00+07:00', dayLabel: 'Thứ Ba 29/12', session: 'Chiều 14:00 – 14:40', subject: 'Khoa học', title: 'Khoa học lớp 4, 5', grades: [5], duration: '40 phút' },
+  { date: '2026-12-30T14:00:00+07:00', dayLabel: 'Thứ Tư 30/12', session: 'Chiều 14:00 – 14:40', subject: 'Công nghệ', title: 'Công nghệ lớp 3, 4, 5', grades: [5], duration: '40 phút' },
+  { date: '2026-12-31T07:30:00+07:00', dayLabel: 'Thứ Năm 31/12', session: 'Sáng 07:30 – 08:10', subject: 'Tin học', title: 'Tin học lớp 3, 4, 5 (Lý thuyết)', grades: [5], duration: '40 phút' },
+  { date: '2026-12-31T14:00:00+07:00', dayLabel: 'Thứ Năm 31/12', session: 'Chiều 14:00 – 15:00', subject: 'Tiếng Việt', title: 'Tiếng Việt (Đọc thành tiếng)', grades: [1, 5], duration: 'Theo danh sách' },
+  { date: '2027-01-05T07:30:00+07:00', dayLabel: 'Thứ Ba 05/01', session: 'Sáng 07:30 – 08:10', subject: 'Tiếng Việt', title: 'Tiếng Việt (Đọc hiểu)', grades: [1, 5], duration: '40 phút' },
+  { date: '2027-01-05T09:00:00+07:00', dayLabel: 'Thứ Ba 05/01', session: 'Sáng 09:00 – 09:40', subject: 'Tiếng Việt', title: 'Tiếng Việt (Tập làm văn)', grades: [1, 5], duration: '40 phút' },
+  { date: '2027-01-06T07:30:00+07:00', dayLabel: 'Thứ Tư 06/01', session: 'Sáng 07:30 – 08:10', subject: 'Toán', title: 'Toán lớp 1 – 5', grades: [1, 5], duration: '40 phút' }
+];
+
+export function getNextExamForGrade(grade) {
+  const now = Date.now();
+  const list = OFFICIAL_EXAM_SCHEDULE.filter(e => e.grades.includes(grade));
+  return list.find(e => new Date(e.date).getTime() > now) || list[list.length - 1];
+}
 
 export function startRealTimeExamCountdown() {
   const tick = () => {
-    const now = Date.now();
-    const diff = Math.max(0, EXAM_TARGET_DATE - now);
+    const grade = window.appState?.profiles?.[window.appState?.activeStudentId]?.grade || 5;
+    const nextExam = getNextExamForGrade(grade);
+    const targetMs = new Date(nextExam.date).getTime();
+    const diff = Math.max(0, targetMs - Date.now());
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
     const minutes = Math.floor((diff / (1000 * 60)) % 60);
     const seconds = Math.floor((diff / 1000) % 60);
 
+    const lblEl = document.getElementById('cdExamLabel');
     const dEl = document.getElementById('cdDays');
     const hEl = document.getElementById('cdHours');
     const mEl = document.getElementById('cdMinutes');
     const sEl = document.getElementById('cdSeconds');
+    if (lblEl) lblEl.textContent = `⏳ Thi ${nextExam.subject} (${nextExam.dayLabel.split(' ')[2] || nextExam.dayLabel}):`;
     if (dEl) dEl.textContent = String(days);
     if (hEl) hEl.textContent = String(hours).padStart(2, '0');
     if (mEl) mEl.textContent = String(minutes).padStart(2, '0');

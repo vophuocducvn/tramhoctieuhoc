@@ -12,10 +12,10 @@ import {
   setPracticeRetryConfig,
   registerPracticeActions
 } from './tabs/practice.js';
-import { renderSkillsTab, registerSkillsActions } from './tabs/skills.js';
-import { renderHabitsAndPiggyTab, registerHabitsPiggyActions } from './tabs/habitsPiggy.js';
-import { renderCompareTab, registerCompareActions } from './tabs/compare.js';
-import { renderRewardsTab, registerRewardsActions } from './tabs/rewards.js';
+import { renderRewardsHubTab, registerRewardsHubActions } from './tabs/rewardsHub.js';
+import { registerHabitsPiggyActions } from './tabs/habitsPiggy.js';
+import { registerCompareActions } from './tabs/compare.js';
+import { registerRewardsActions } from './tabs/rewards.js';
 import { registerParentActions } from './parentModal.js';
 
 window.appState = createInitialAppState();
@@ -61,26 +61,27 @@ export function renderAll() {
   const vyVis = getStudentCompanionVisual(vy);
   const activeVis = getStudentCompanionVisual(st);
 
-  document.getElementById('hdrAvatarThinh').textContent = thinhVis.stage.icon;
+  // Header Siblings
+  const imgThinh = document.getElementById('hdrAvatarImgThinh');
+  if (imgThinh) imgThinh.src = thinhVis.imageUrl;
   document.getElementById('hdrNameThinh').textContent = thinh.name;
   document.getElementById('hdrClassThinh').textContent = thinh.className;
   document.getElementById('headerStarsThinh').textContent = thinh.stars;
-  document.getElementById('headerStreakThinh').textContent = thinh.streak;
 
-  document.getElementById('hdrAvatarVy').textContent = vyVis.stage.icon;
+  const imgVy = document.getElementById('hdrAvatarImgVy');
+  if (imgVy) imgVy.src = vyVis.imageUrl;
   document.getElementById('hdrNameVy').textContent = vy.name;
   document.getElementById('hdrClassVy').textContent = vy.className;
   document.getElementById('headerStarsVy').textContent = vy.stars;
-  document.getElementById('headerStreakVy').textContent = vy.streak;
 
   const btnThinh = document.getElementById('btnProfileThinh');
   const btnVy = document.getElementById('btnProfileVy');
   if (st.id === 'thinh') {
-    btnThinh.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow';
-    btnVy.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all text-slate-700 hover:bg-white';
+    btnThinh.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow';
+    btnVy.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all text-slate-700 hover:bg-white';
   } else {
-    btnVy.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-rose-600 text-white shadow';
-    btnThinh.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all text-slate-700 hover:bg-white';
+    btnVy.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-rose-600 text-white shadow';
+    btnThinh.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all text-slate-700 hover:bg-white';
   }
 
   document.getElementById('activeStarsDisplay').textContent = st.stars;
@@ -97,38 +98,56 @@ export function renderAll() {
     pBadge.classList.add('hidden');
   }
 
+  // Focus Mode: hide nav & hero strip during active quiz/exam
+  const isFocusQuiz = window.appState.activeTab === 'practice' && Boolean(getPracticeSession());
+  const deskNav = document.getElementById('desktopNavWrap');
+  const mobNav = document.getElementById('mobileBottomNav');
+  const heroWrap = document.getElementById('heroStripWrap');
+  if (deskNav) deskNav.classList.toggle('md:hidden', isFocusQuiz);
+  if (mobNav) mobNav.classList.toggle('hidden', isFocusQuiz);
+  if (heroWrap) heroWrap.classList.toggle('hidden', isFocusQuiz);
+
+  // Active tab highlight (treat 'practice' as part of 'exambank' if ever shown)
+  const activeNavKey = window.appState.activeTab === 'practice' ? 'exambank' : window.appState.activeTab;
+
   document.querySelectorAll('#mainNavBar .nav-pill').forEach(btn => {
     const tab = btn.getAttribute('data-tab');
-    if (tab === window.appState.activeTab) {
-      btn.className = `nav-pill w-full text-center flex items-center justify-center gap-1.5 ${st.id === 'thinh' ? 'active-thinh' : 'active-vy'}`;
+    if (tab === activeNavKey) {
+      btn.className = `nav-pill w-full text-center flex items-center justify-center gap-2 ${st.id === 'thinh' ? 'active-thinh' : 'active-vy'}`;
     } else {
-      btn.className = 'nav-pill w-full text-center flex items-center justify-center gap-1.5 inactive';
+      btn.className = 'nav-pill w-full text-center flex items-center justify-center gap-2 inactive';
     }
   });
 
+  document.querySelectorAll('#mobileBottomNav .mnav-pill').forEach(btn => {
+    const tab = btn.getAttribute('data-mtab');
+    if (tab === activeNavKey) {
+      btn.className = `mnav-pill flex flex-col items-center justify-center py-1.5 rounded-xl font-black text-xs ${st.id === 'thinh' ? 'bg-sky-600 text-white shadow' : 'bg-rose-600 text-white shadow'}`;
+    } else {
+      btn.className = 'mnav-pill flex flex-col items-center justify-center py-1.5 rounded-xl font-black text-xs text-slate-600 hover:bg-slate-100';
+    }
+  });
+
+  // Compact Hero Strip
   const heroBanner = document.getElementById('heroBanner');
-  heroBanner.className = `notebook-card p-4 sm:p-5 bg-gradient-to-r ${st.id === 'thinh' ? 'from-sky-50 via-white to-indigo-50 border-sky-300' : 'from-rose-50 via-white to-amber-50 border-rose-300'} flex flex-col lg:flex-row items-center justify-between gap-4`;
-  document.getElementById('heroAvatar').textContent = activeVis.stage.icon;
+  heroBanner.className = `notebook-card px-4 py-3 bg-gradient-to-r ${st.id === 'thinh' ? 'from-sky-50 via-white to-indigo-50 border-sky-300' : 'from-rose-50 via-white to-amber-50 border-rose-300'} flex flex-wrap items-center justify-between gap-3`;
+  const heroImg = document.getElementById('heroAvatarImg');
+  if (heroImg) heroImg.src = activeVis.imageUrl;
   document.getElementById('heroCompLevelBadge').textContent = `Cấp ${activeVis.unlockedLvl}`;
-  document.getElementById('heroClassBadge').textContent = `LỚP ${st.className} • ${st.school.toUpperCase()}`;
-  document.getElementById('heroCompTitleBadge').textContent = `${activeVis.stage.icon} ${activeVis.stage.title}`;
+  document.getElementById('heroClassBadge').textContent = `LỚP ${st.className}`;
   document.getElementById('heroStreak').textContent = st.streak;
   document.getElementById('heroFreezes').textContent = st.freezes || 0;
-  document.getElementById('heroGreeting').textContent = `Chào ${st.name}! Hôm nay con sẵn sàng chinh phục kiến thức chưa?`;
-  document.getElementById('heroAnsweredCount').textContent = st.totalQuestionsAnswered || 0;
-  const acc = st.totalQuestionsAnswered > 0 ? Math.round((st.totalCorrectAnswers / st.totalQuestionsAnswered) * 100) : 100;
-  document.getElementById('heroAccuracy').textContent = acc + '%';
-  document.getElementById('heroWrongPoolCount').textContent = (st.wrongQuestions || []).length;
+  document.getElementById('heroGreeting').textContent = `Chào ${st.name}! Hôm nay mình cùng học nhé!`;
 
   const main = document.getElementById('mainContent');
   switch (window.appState.activeTab) {
     case 'roadmap': main.innerHTML = renderRoadmapTab(st); break;
     case 'exambank': main.innerHTML = renderExamBankTab(st); break;
     case 'practice': main.innerHTML = renderPracticeTab(st); break;
-    case 'skills': main.innerHTML = renderSkillsTab(st); break;
-    case 'habitsPiggy': main.innerHTML = renderHabitsAndPiggyTab(st); break;
-    case 'compare': main.innerHTML = renderCompareTab(st); break;
-    case 'rewards': main.innerHTML = renderRewardsTab(st); break;
+    case 'rewardsHub': main.innerHTML = renderRewardsHubTab(st); break;
+    default:
+      window.appState.activeTab = 'roadmap';
+      main.innerHTML = renderRoadmapTab(st);
   }
 }
 
@@ -165,7 +184,7 @@ export function initApp() {
     setPracticeRetryConfig
   });
   registerPracticeActions(deps);
-  registerSkillsActions(deps);
+  registerRewardsHubActions(deps);
   registerHabitsPiggyActions(deps);
   registerCompareActions(deps);
   registerRewardsActions(deps);

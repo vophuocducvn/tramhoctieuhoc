@@ -1,4 +1,4 @@
-import { COMPANIONS, renderPetEvolutionSVG } from '../../data/curriculum.js';
+import { COMPANIONS, renderPetEvolutionSVG, getPetImageUrl } from '../../data/curriculum.js';
 import { randInt, showToast } from '../../utils/helpers.js';
 import { saveStateToCloud } from '../../firebase/sync.js';
 
@@ -14,14 +14,14 @@ export function renderRewardsTab(st) {
       <div class="notebook-card p-5 sm:p-6 bg-gradient-to-r from-indigo-50 via-white to-purple-50 border-indigo-300 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="px-3 py-0.5 rounded-full text-xs font-black bg-indigo-600 text-white">TRÌNH CHIẾU TIẾN HÓA THÚ CƯNG 3 CẤP ĐỘ</span>
-            <h3 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">🦸 Xem Trước Diện Mạo Tiến Hóa Của 5 Nhân Vật Đồng Hành</h3>
-            <p class="text-xs sm:text-sm font-bold text-slate-600">Bấm chọn từng thú cưng để xem trước hình dạng siêu ngầu ở Cấp 2 và Cấp 3 trước khi nâng cấp!</p>
+            <span class="px-3 py-0.5 rounded-full text-xs font-black bg-indigo-600 text-white">CHỌN & NÂNG CẤP THÚ CƯNG</span>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">🦸 Bạn Đồng Hành 3D Siêu Ngầu</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">Bấm chọn nhân vật để xem hình dạng tiến hóa Cấp 2 và Cấp 3 nhé!</p>
           </div>
           <div class="flex items-center gap-2 bg-sky-100 border border-sky-300 px-3.5 py-2 rounded-2xl">
             <span class="text-sm font-black text-sky-900">❄️ Thẻ Freeze: ${st.freezes || 0}/3</span>
             <button onclick="buyStreakFreeze()" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-3 py-1.5 rounded-xl">
-              + Mua Freeze (15⭐)
+              + Mua (15⭐)
             </button>
           </div>
         </div>
@@ -31,12 +31,11 @@ export function renderRewardsTab(st) {
             const isEquipped = (st.companionId || 'robot') === c.id;
             const isPreviewing = previewPetId === c.id;
             const lvl = (st.companionLevels && st.companionLevels[c.id]) || 1;
-            const stg = c.levels.find(l => l.level === lvl) || c.levels[0];
             return `
-              <button onclick="selectPetForPreview('${c.id}')" class="p-3 rounded-2xl border-2 text-center transition-all ${isPreviewing ? 'bg-indigo-600 text-white border-indigo-900 shadow-md scale-[1.02]' : 'bg-white text-slate-800 border-slate-300 hover:bg-indigo-50'}">
-                <div class="text-3xl mb-1">${stg.icon}</div>
-                <div class="font-black text-xs sm:text-sm">${c.name}</div>
-                <div class="text-[11px] font-bold mt-0.5 ${isPreviewing ? 'text-amber-300' : 'text-indigo-600'}">Cấp ${lvl} ${isEquipped ? '• ✓ Đang dùng' : ''}</div>
+              <button onclick="selectPetForPreview('${c.id}')" class="p-3 rounded-2xl border-2 text-center transition-all flex flex-col items-center ${isPreviewing ? 'bg-indigo-600 text-white border-indigo-900 shadow-md scale-[1.02]' : 'bg-white text-slate-800 border-slate-300 hover:bg-indigo-50'}">
+                <img src="${getPetImageUrl(c.id)}" alt="${c.name}" class="w-14 h-14 rounded-2xl object-cover mb-1.5 border-2 ${isPreviewing ? 'border-amber-300' : 'border-slate-200'}" loading="lazy" />
+                <div class="font-black text-xs sm:text-sm leading-tight">${c.name}</div>
+                <div class="text-[11px] font-bold mt-0.5 ${isPreviewing ? 'text-amber-300' : 'text-indigo-600'}">Cấp ${lvl} ${isEquipped ? '• ✓' : ''}</div>
               </button>
             `;
           }).join('')}

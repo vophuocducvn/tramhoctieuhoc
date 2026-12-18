@@ -1,3 +1,17 @@
+import robotImg from '../assets/pets/robot.jpg';
+import monkeyImg from '../assets/pets/monkey.jpg';
+import mouseImg from '../assets/pets/mouse.jpg';
+import horseImg from '../assets/pets/horse.jpg';
+import skeletonImg from '../assets/pets/skeleton.jpg';
+
+const PET_IMAGE_MAP = {
+  robot: robotImg,
+  monkey: monkeyImg,
+  mouse: mouseImg,
+  horse: horseImg,
+  skeleton: skeletonImg
+};
+
 export const COMPANIONS = [
   {
     id: 'robot',
@@ -51,96 +65,39 @@ export const COMPANIONS = [
   }
 ];
 
+export function getPetImageUrl(compId) {
+  return PET_IMAGE_MAP[compId] || PET_IMAGE_MAP.robot;
+}
+
 export function getStudentCompanionVisual(st) {
   const comp = COMPANIONS.find(c => c.id === (st.companionId || 'robot')) || COMPANIONS[0];
   const unlockedLvl = (st.companionLevels && st.companionLevels[comp.id]) || 1;
   const stage = comp.levels.find(l => l.level === unlockedLvl) || comp.levels[0];
-  return { comp, unlockedLvl, stage };
+  const imageUrl = getPetImageUrl(comp.id);
+  return { comp, unlockedLvl, stage, imageUrl };
 }
 
 export function renderPetEvolutionSVG(compId, level) {
-  const aura = level === 3
-    ? `<g class="pet-aura">
-        <circle cx="90" cy="85" r="72" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="10 6" />
-        <circle cx="90" cy="85" r="62" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 6" />
-        <polygon points="90,6 94,18 106,18 96,25 100,37 90,30 80,37 84,25 74,18 86,18" fill="#fbbf24" />
-        <circle cx="24" cy="45" r="4" fill="#fbbf24" /><circle cx="156" cy="45" r="4" fill="#38bdf8" />
-        <circle cx="22" cy="122" r="4" fill="#f43f5e" /><circle cx="158" cy="122" r="4" fill="#10b981" />
-      </g>`
+  const imgUrl = getPetImageUrl(compId);
+  const frameStyle = level === 3
+    ? 'ring-4 ring-amber-400 shadow-lg shadow-amber-300/60 bg-gradient-to-br from-amber-100 to-yellow-50'
     : level === 2
-    ? `<circle cx="90" cy="85" r="64" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="8 5" />`
-    : '';
+    ? 'ring-4 ring-sky-400 shadow-md shadow-sky-300/50 bg-gradient-to-br from-sky-100 to-indigo-50'
+    : 'ring-2 ring-slate-200 shadow-sm bg-slate-50';
 
-  const bgGrad = level === 3
-    ? `<defs><radialGradient id="g3_${compId}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef3c7"/><stop offset="65%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.35"/></radialGradient></defs><circle cx="90" cy="85" r="76" fill="url(#g3_${compId})"/>`
+  const badge = level === 3
+    ? `<span class="absolute -top-2 -right-2 bg-amber-500 text-white text-xs font-black px-2 py-0.5 rounded-full shadow">👑 Cấp 3</span>`
     : level === 2
-    ? `<defs><radialGradient id="g2_${compId}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0.3"/></radialGradient></defs><circle cx="90" cy="85" r="72" fill="url(#g2_${compId})"/>`
-    : `<circle cx="90" cy="85" r="68" fill="#f1f5f9"/>`;
-
-  let characterArt = '';
-  if (compId === 'robot') {
-    characterArt = `
-      ${level >= 3 ? `<path d="M45 75 L10 42 L25 90 L45 95 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/><path d="M135 75 L170 42 L155 90 L135 95 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>` : ''}
-      ${level >= 2 ? `<rect x="44" y="76" width="92" height="54" rx="16" fill="#0284c7" stroke="#0369a1" stroke-width="3"/><polygon points="90,84 102,98 90,112 78,98" fill="#38bdf8" stroke="#fff" stroke-width="2"/>` : `<rect x="52" y="80" width="76" height="48" rx="14" fill="#64748b" />`}
-      <rect x="54" y="34" width="72" height="44" rx="14" fill="${level === 3 ? '#f59e0b' : level === 2 ? '#0ea5e9' : '#94a3b8'}" stroke="#1e293b" stroke-width="2.5"/>
-      <rect x="64" y="46" width="52" height="18" rx="8" fill="#0f172a"/>
-      <circle cx="77" cy="55" r="5" fill="#38bdf8"/><circle cx="103" cy="55" r="5" fill="#38bdf8"/>
-      ${level === 3 ? `<polygon points="68,34 76,16 90,28 104,16 112,34" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>` : `<line x1="90" y1="34" x2="90" y2="20" stroke="#334155" stroke-width="3"/><circle cx="90" cy="17" r="5" fill="#ef4444"/>`}
-    `;
-  } else if (compId === 'monkey') {
-    characterArt = `
-      ${level === 3 ? `<ellipse cx="90" cy="138" rx="58" ry="14" fill="#fef08a" stroke="#f59e0b" stroke-width="2.5"/>` : ''}
-      ${level >= 2 ? `<path d="M50 85 Q90 145 130 85 L142 130 L38 130 Z" fill="#e11d48" />` : ''}
-      <circle cx="52" cy="60" r="14" fill="#d97706"/><circle cx="128" cy="60" r="14" fill="#d97706"/>
-      <circle cx="90" cy="64" r="32" fill="#92400e"/>
-      <ellipse cx="90" cy="70" rx="23" ry="19" fill="#fde68a"/>
-      <circle cx="80" cy="64" r="4.5" fill="#1e293b"/><circle cx="100" cy="64" r="4.5" fill="#1e293b"/>
-      <path d="M82 77 Q90 84 98 77" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
-      ${level >= 2 ? `<rect x="66" y="34" width="48" height="7" rx="3.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><line x1="146" y1="22" x2="146" y2="142" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/><line x1="146" y1="22" x2="146" y2="36" stroke="#ef4444" stroke-width="7"/><line x1="146" y1="128" x2="146" y2="142" stroke="#ef4444" stroke-width="7"/>` : ''}
-      ${level === 3 ? `<path d="M76 32 Q62 10 55 18 M104 32 Q118 10 125 18" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>` : ''}
-    `;
-  } else if (compId === 'mouse') {
-    characterArt = `
-      ${level >= 2 ? `<polyline points="128,118 152,96 138,92 162,68" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M126 118 Q152 110 144 90" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>`}
-      ${level === 3 ? `<path d="M46 72 L14 48 L28 88 Z" fill="#fef08a" stroke="#eab308" stroke-width="2"/><path d="M134 72 L166 48 L152 88 Z" fill="#fef08a" stroke="#eab308" stroke-width="2"/>` : ''}
-      <circle cx="56" cy="44" r="18" fill="${level === 3 ? '#facc15' : '#94a3b8'}"/><circle cx="56" cy="44" r="10" fill="#fbcfe8"/>
-      <circle cx="124" cy="44" r="18" fill="${level === 3 ? '#facc15' : '#94a3b8'}"/><circle cx="124" cy="44" r="10" fill="#fbcfe8"/>
-      <ellipse cx="90" cy="76" rx="34" ry="30" fill="${level === 3 ? '#fde047' : level === 2 ? '#cbd5e1' : '#94a3b8'}"/>
-      <circle cx="78" cy="70" r="4.5" fill="#0f172a"/><circle cx="102" cy="70" r="4.5" fill="#0f172a"/>
-      <circle cx="68" cy="80" r="5" fill="#ef4444"/><circle cx="112" cy="80" r="5" fill="#ef4444"/>
-      <ellipse cx="90" cy="80" rx="5" ry="3.5" fill="#ec4899"/>
-      ${level >= 2 ? `<rect x="64" y="52" width="52" height="12" rx="6" fill="#0284c7" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"/>` : ''}
-      ${level === 3 ? `<polygon points="74,46 82,28 90,40 98,28 106,46" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>` : ''}
-    `;
-  } else if (compId === 'horse') {
-    characterArt = `
-      ${level === 3 ? `<path d="M48 76 Q8 32 16 86 Q34 94 52 92 Z" fill="#f472b6" stroke="#db2777" stroke-width="2"/><path d="M132 76 Q172 32 164 86 Q146 94 128 92 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>` : ''}
-      <ellipse cx="90" cy="106" rx="34" ry="26" fill="${level === 3 ? '#ffffff' : level === 2 ? '#e2e8f0' : '#b45309'}"/>
-      ${level >= 2 ? `<path d="M62 94 L118 94 L110 122 L90 130 L70 122 Z" fill="#0284c7" stroke="#fbbf24" stroke-width="2.5"/>` : ''}
-      <ellipse cx="90" cy="64" rx="24" ry="28" fill="${level === 3 ? '#ffffff' : level === 2 ? '#f8fafc' : '#d97706'}" stroke="#cbd5e1" stroke-width="1.5"/>
-      <polygon points="70,42 64,22 80,36" fill="#d97706"/><polygon points="110,42 116,22 100,36" fill="#d97706"/>
-      ${level === 3 ? `<polygon points="84,38 90,10 96,38" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>` : ''}
-      <circle cx="80" cy="60" r="4" fill="#1e293b"/><circle cx="100" cy="60" r="4" fill="#1e293b"/>
-      <ellipse cx="90" cy="78" rx="14" ry="10" fill="#fed7aa"/>
-    `;
-  } else {
-    characterArt = `
-      ${level >= 2 ? `<path d="M46 84 L28 134 L152 134 L134 84 Z" fill="#dc2626"/>` : ''}
-      <rect x="64" y="84" width="52" height="44" rx="12" fill="${level === 3 ? '#fbbf24' : level === 2 ? '#94a3b8' : '#e2e8f0'}" stroke="#334155" stroke-width="2"/>
-      <circle cx="90" cy="56" r="26" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
-      <circle cx="80" cy="54" r="5.5" fill="#0f172a"/><circle cx="100" cy="54" r="5.5" fill="#0f172a"/>
-      <rect x="80" y="68" width="20" height="7" rx="3" fill="#cbd5e1"/>
-      ${level >= 2 ? `<line x1="144" y1="30" x2="144" y2="125" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/><line x1="132" y1="98" x2="156" y2="98" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>` : ''}
-      ${level === 3 ? `<line x1="36" y1="30" x2="36" y2="125" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/><polygon points="72,32 80,14 90,26 100,14 108,32" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>` : ''}
-    `;
-  }
+    ? `<span class="absolute -top-2 -right-2 bg-sky-600 text-white text-xs font-black px-2 py-0.5 rounded-full shadow">⚡ Cấp 2</span>`
+    : `<span class="absolute -top-2 -right-2 bg-slate-600 text-white text-xs font-black px-2 py-0.5 rounded-full shadow">Cấp 1</span>`;
 
   return `
-    <svg viewBox="0 0 180 165" class="w-32 h-32 sm:w-36 sm:h-36 mx-auto animate-float">
-      ${bgGrad}
-      ${aura}
-      ${characterArt}
-    </svg>
+    <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto my-1">
+      ${level === 3 ? `<div class="absolute -inset-2 rounded-3xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 opacity-45 blur-md animate-pulse"></div>` : ''}
+      ${level === 2 ? `<div class="absolute -inset-1.5 rounded-3xl bg-sky-400 opacity-25 blur-sm"></div>` : ''}
+      <img src="${imgUrl}" alt="${compId}" class="relative w-full h-full object-cover rounded-3xl ${frameStyle} animate-float" loading="lazy" />
+      ${badge}
+    </div>
   `;
 }
 

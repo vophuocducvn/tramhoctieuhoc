@@ -3,158 +3,133 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trạm Học Tập Thông Minh Tiểu Học (Lớp 1 - Lớp 5) — Trường Tiểu học Cái Khế</title>
+  <title>Trạm Học Tập Thông Minh (Lớp 1 - Lớp 5)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏫</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-20 md:pb-6">
 
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <!-- Floating Countdown Timer during Quiz / Mock Exam -->
   <div id="floatingQuizTimer" class="hidden">
-    <div id="floatingTimerBox" class="bg-amber-50 border-2 border-amber-400 text-amber-900 px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 font-black text-base sm:text-lg">
+    <div id="floatingTimerBox" class="bg-amber-50 border-2 border-amber-400 text-amber-900 px-4 py-2 rounded-2xl shadow-xl flex items-center gap-2 font-black text-base">
       <span>⏱️</span>
       <span id="floatingTimerText">05:00</span>
     </div>
   </div>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div id="brandBadge" class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-2xl font-black shadow-md">🏫</div>
+  <!-- Compact Single-Row Header -->
+  <header id="appHeader" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand + Sync Dot -->
+      <div class="flex items-center gap-2.5">
+        <div id="brandBadge" class="w-10 h-10 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl font-black shadow-sm">🏫</div>
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-base sm:text-xl font-black text-slate-800 leading-tight">TRẠM HỌC TẬP THÔNG MINH</h1>
-            <span id="syncIndicator" class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-              <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> Đang kết nối Cloud...
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-black text-slate-800 leading-tight">TRẠM HỌC TẬP</h1>
+            <span id="syncIndicator" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span> Cloud...
             </span>
           </div>
-          <p class="text-xs font-bold text-slate-500">Trường Tiểu học Cái Khế • Gia đình Đức - Võ</p>
+          <p class="hidden sm:block text-[11px] font-bold text-slate-500">Tiểu học Cái Khế • Gia đình Đức - Võ</p>
         </div>
       </div>
 
       <!-- 2 Siblings Profile Switcher -->
-      <div class="flex items-center bg-slate-100 p-1 rounded-2xl border-2 border-slate-300 gap-1">
-        <button onclick="switchProfile('thinh')" id="btnProfileThinh" class="flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow">
-          <span class="text-lg" id="hdrAvatarThinh">🤖</span>
+      <div class="flex items-center bg-slate-100 p-1 rounded-2xl border-2 border-slate-200 gap-1">
+        <button onclick="switchProfile('thinh')" id="btnProfileThinh" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow">
+          <img id="hdrAvatarImgThinh" src="/images/pets/robot.jpg" alt="Thịnh" class="w-7 h-7 rounded-full object-cover border border-white/60" />
           <div class="text-left leading-tight">
-            <div id="hdrNameThinh">Võ Phước Thịnh</div>
-            <div class="text-[11px] opacity-90"><span id="hdrClassThinh">5E1</span> • <span id="headerStarsThinh">28</span> ⭐ • 🔥<span id="headerStreakThinh">2</span></div>
+            <div id="hdrNameThinh" class="max-w-[95px] sm:max-w-none truncate">Phước Thịnh</div>
+            <div class="text-[10px] opacity-90"><span id="hdrClassThinh">5E1</span> • <span id="headerStarsThinh">28</span>⭐</div>
           </div>
         </button>
-        <button onclick="switchProfile('vy')" id="btnProfileVy" class="flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all text-slate-700 hover:bg-white">
-          <span class="text-lg" id="hdrAvatarVy">🐴</span>
+        <button onclick="switchProfile('vy')" id="btnProfileVy" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all text-slate-700 hover:bg-white">
+          <img id="hdrAvatarImgVy" src="/images/pets/horse.jpg" alt="Ái Vy" class="w-7 h-7 rounded-full object-cover border border-slate-300" />
           <div class="text-left leading-tight">
-            <div id="hdrNameVy">Võ Ái Vy</div>
-            <div class="text-[11px] opacity-80"><span id="hdrClassVy">1A8</span> • <span id="headerStarsVy">10</span> ⭐ • 🔥<span id="headerStreakVy">1</span></div>
+            <div id="hdrNameVy" class="max-w-[85px] sm:max-w-none truncate">Ái Vy</div>
+            <div class="text-[10px] opacity-80"><span id="hdrClassVy">1A8</span> • <span id="headerStarsVy">10</span>⭐</div>
           </div>
         </button>
       </div>
 
-      <!-- Active Student Stats -->
-      <div class="hidden lg:flex items-center gap-2.5 bg-amber-50 border-2 border-amber-300 px-3 py-1 rounded-2xl">
-        <div class="text-center">
-          <div class="text-[10px] font-extrabold text-amber-700 uppercase">Sao</div>
-          <div class="text-base font-black text-amber-600"><span id="activeStarsDisplay">28</span> ⭐</div>
+      <!-- Compact Stats + Parent Button -->
+      <div class="flex items-center gap-2">
+        <div class="hidden xl:flex items-center gap-2 bg-amber-50 border border-amber-300 px-3 py-1 rounded-2xl text-xs font-black">
+          <span class="text-amber-600"><span id="activeStarsDisplay">28</span> ⭐</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-rose-600">🔥<span id="activeStreakDisplay">2</span></span>
+          <span class="text-slate-300">|</span>
+          <span class="text-sky-600">❄️<span id="activeFreezeDisplay">2</span></span>
+          <span class="text-slate-300">|</span>
+          <span class="text-emerald-600">🐷 <span id="activeMoneyDisplay">200.000</span>đ</span>
         </div>
-        <div class="w-px h-6 bg-amber-300"></div>
-        <div class="text-center">
-          <div class="text-[10px] font-extrabold text-rose-700 uppercase">Streak</div>
-          <div class="text-base font-black text-rose-600">🔥<span id="activeStreakDisplay">2</span></div>
-        </div>
-        <div class="w-px h-6 bg-amber-300"></div>
-        <div class="text-center">
-          <div class="text-[10px] font-extrabold text-sky-700 uppercase">Freeze</div>
-          <div class="text-base font-black text-sky-600">❄️<span id="activeFreezeDisplay">2</span></div>
-        </div>
-        <div class="w-px h-6 bg-amber-300"></div>
-        <div class="text-center">
-          <div class="text-[10px] font-extrabold text-emerald-700 uppercase">Heo đất</div>
-          <div class="text-base font-black text-emerald-600"><span id="activeMoneyDisplay">200.000</span>đ</div>
-        </div>
+
+        <button onclick="openParentModal()" class="relative bg-slate-800 hover:bg-slate-700 text-white font-extrabold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-sm" title="Góc Phụ Huynh">
+          <span>🔐</span>
+          <span class="hidden sm:inline">Ba Mẹ</span>
+          <span id="pendingBadgeCount" class="hidden absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full border-2 border-white">0</span>
+        </button>
       </div>
     </div>
 
-    <!-- Balanced 2-Row x 4-Column Main Menu -->
-    <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-3 pt-1">
-      <div id="mainNavBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <button onclick="switchTab('roadmap')" data-tab="roadmap" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">🏠 Lộ Trình Ngày</button>
-        <button onclick="switchTab('exambank')" data-tab="exambank" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">🎯 Ôn Thi Cuối Kỳ I</button>
-        <button onclick="switchTab('practice')" data-tab="practice" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">✍️ Luyện Tập Các Môn</button>
-        <button onclick="switchTab('skills')" data-tab="skills" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">📓 Sổ Tay & Luyện Nói</button>
-        <button onclick="switchTab('habitsPiggy')" data-tab="habitsPiggy" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">🌟 Nếp Sống & Heo Đất</button>
-        <button onclick="switchTab('compare')" data-tab="compare" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">🏆 Thi Đua Anh Em</button>
-        <button onclick="switchTab('rewards')" data-tab="rewards" class="nav-pill w-full text-center flex items-center justify-center gap-1.5">🎁 Cửa Hàng & Thú Cưng</button>
-        <button onclick="openParentModal()" class="btn-3d w-full bg-slate-800 hover:bg-slate-700 text-white font-extrabold px-3 py-2 rounded-2xl text-xs sm:text-base flex items-center justify-center gap-1.5 border-2 border-slate-900">
-          <span>🔐</span>
-          <span>Góc Phụ Huynh</span>
-          <span id="pendingBadgeCount" class="hidden bg-rose-500 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
-        </button>
+    <!-- Desktop 3-Tab Clean Navigation -->
+    <nav id="desktopNavWrap" class="hidden md:block max-w-4xl mx-auto px-4 pb-2.5 pt-0.5">
+      <div id="mainNavBar" class="grid grid-cols-3 gap-2.5">
+        <button onclick="switchTab('roadmap')" data-tab="roadmap" class="nav-pill w-full text-center flex items-center justify-center gap-2">🏠 Học Hôm Nay</button>
+        <button onclick="switchTab('exambank')" data-tab="exambank" class="nav-pill w-full text-center flex items-center justify-center gap-2">📝 Làm Đề & Luyện Tập</button>
+        <button onclick="switchTab('rewardsHub')" data-tab="rewardsHub" class="nav-pill w-full text-center flex items-center justify-center gap-2">🎁 Quà & Thi Đua</button>
       </div>
     </nav>
   </header>
 
-  <!-- Hero Companion & Real-Time Exam Countdown Banner -->
-  <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4">
-    <div id="heroBanner" class="notebook-card p-4 sm:p-5 bg-gradient-to-r from-sky-50 via-white to-indigo-50 border-sky-300 flex flex-col lg:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-4">
-        <div class="relative shrink-0">
-          <div id="heroAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-sky-100 border-2 border-sky-400 flex items-center justify-center text-4xl sm:text-5xl animate-float shadow-sm">
-            🤖
-          </div>
-          <span id="heroCompLevelBadge" class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-white shadow">Cấp 1</span>
-        </div>
+  <!-- Mobile / iPad Fixed Bottom Tab Bar -->
+  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-sky-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] px-2 py-1.5">
+    <div class="grid grid-cols-3 gap-1.5">
+      <button onclick="switchTab('roadmap')" data-mtab="roadmap" class="mnav-pill flex flex-col items-center justify-center py-1.5 rounded-xl font-black text-xs">
+        <span class="text-xl leading-none mb-0.5">🏠</span>
+        <span>Học Hôm Nay</span>
+      </button>
+      <button onclick="switchTab('exambank')" data-mtab="exambank" class="mnav-pill flex flex-col items-center justify-center py-1.5 rounded-xl font-black text-xs">
+        <span class="text-xl leading-none mb-0.5">📝</span>
+        <span>Làm Đề</span>
+      </button>
+      <button onclick="switchTab('rewardsHub')" data-mtab="rewardsHub" class="mnav-pill flex flex-col items-center justify-center py-1.5 rounded-xl font-black text-xs">
+        <span class="text-xl leading-none mb-0.5">🎁</span>
+        <span>Quà & Thi Đua</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Compact 1-Line Hero Welcome Strip (Hidden during Focus Mode Quiz) -->
+  <div id="heroStripWrap" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
+    <div id="heroBanner" class="notebook-card px-4 py-3 bg-gradient-to-r from-sky-50 via-white to-indigo-50 border-sky-300 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img id="heroAvatarImg" src="/images/pets/robot.jpg" alt="Bạn đồng hành" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 border-sky-400 shadow-sm shrink-0" />
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span id="heroClassBadge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-sky-600 text-white">LỚP 5E1 • TIỂU HỌC CÁI KHẾ</span>
-            <span id="heroCompTitleBadge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-100 text-indigo-800 border border-indigo-300">🤖 Robot Khởi Đầu</span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-300">🔥 Chuỗi <span id="heroStreak">2</span> ngày • ❄️ <span id="heroFreezes">2</span> Freeze</span>
+            <span id="heroClassBadge" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-sky-600 text-white">LỚP 5E1</span>
+            <span id="heroCompLevelBadge" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500 text-white">Cấp 1</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800">🔥 <span id="heroStreak">2</span> ngày • ❄️ <span id="heroFreezes">2</span></span>
           </div>
-          <h2 id="heroGreeting" class="text-lg sm:text-2xl font-black text-slate-800 mt-1.5">Chào Võ Phước Thịnh! Hôm nay con sẵn sàng chinh phục kiến thức chưa?</h2>
-          <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">
-            Đã hoàn thành: <span class="text-sky-700 font-black" id="heroAnsweredCount">0</span> câu • Tỷ lệ đúng: <span class="text-emerald-600 font-black" id="heroAccuracy">100%</span> • Cần ôn lại: <span class="text-amber-600 font-black" id="heroWrongPoolCount">0</span> câu
-          </p>
+          <h2 id="heroGreeting" class="text-sm sm:text-lg font-black text-slate-800 mt-0.5">Chào Võ Phước Thịnh! Hôm nay mình cùng học nhé!</h2>
         </div>
       </div>
 
-      <div class="bg-white border-2 border-indigo-300 px-4 py-3 rounded-2xl shadow-sm shrink-0 w-full lg:w-auto">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="text-[11px] font-black text-indigo-700 uppercase tracking-wide">⏳ Đếm ngược Thi Cuối Kỳ I (05/01/2027)</span>
-          <button onclick="switchTab('exambank')" class="text-[11px] font-black text-rose-600 underline hover:text-rose-800">Luyện đề ngay ➔</button>
-        </div>
-        <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="bg-indigo-600 text-white rounded-xl px-2.5 py-1">
-            <div id="cdDays" class="text-lg sm:text-xl font-black leading-none">30</div>
-            <div class="text-[10px] font-bold opacity-90">Ngày</div>
-          </div>
-          <div class="bg-sky-600 text-white rounded-xl px-2.5 py-1">
-            <div id="cdHours" class="text-lg sm:text-xl font-black leading-none">00</div>
-            <div class="text-[10px] font-bold opacity-90">Giờ</div>
-          </div>
-          <div class="bg-emerald-600 text-white rounded-xl px-2.5 py-1">
-            <div id="cdMinutes" class="text-lg sm:text-xl font-black leading-none">00</div>
-            <div class="text-[10px] font-bold opacity-90">Phút</div>
-          </div>
-          <div class="bg-amber-500 text-white rounded-xl px-2.5 py-1">
-            <div id="cdSeconds" class="text-lg sm:text-xl font-black leading-none">00</div>
-            <div class="text-[10px] font-bold opacity-90">Giây</div>
-          </div>
-        </div>
+      <!-- Compact 1-Line Exam Countdown Pill -->
+      <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-2xl text-xs font-black text-indigo-900 w-full sm:w-auto justify-between">
+        <span><span id="cdExamLabel">⏳ Thi Cuối Kỳ I:</span> <strong id="cdDays" class="text-rose-600">10</strong> ngày <strong id="cdHours">00</strong>:<strong id="cdMinutes">00</strong>:<strong id="cdSeconds">00</strong></span>
+        <button onclick="switchTab('exambank')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-xl text-[11px] font-black shrink-0">Lịch & Đề ➔</button>
       </div>
     </div>
   </div>
 
   <!-- Main Workspace -->
-  <main id="mainContent" class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex-1"></main>
-
-  <!-- Footer -->
-  <footer class="bg-white/90 border-t-2 border-slate-200 py-4 px-4 mt-8 text-center text-xs sm:text-sm font-bold text-slate-500">
-    Trạm Học Tập Thông Minh Tiểu Học (Lớp 1 – Lớp 5) • Trường Tiểu học Cái Khế • Đồng bộ Cloud Firestore (Tách riêng hồ sơ 2 bé)
-  </footer>
+  <main id="mainContent" class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex-1"></main>
 
   <!-- Parent Corner Modal (PIN Protected) -->
   <div id="parentModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
