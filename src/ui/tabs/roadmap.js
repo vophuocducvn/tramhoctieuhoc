@@ -8,6 +8,41 @@ let topicFilterSubject = 'ALL';
 let lecturePlaying = false;
 let lectureProgress = 0;
 let lectureAnimTimer = null;
+let commaDemoMode = 'mul10'; // 'orig' | 'mul10' | 'mul100' | 'div10' | 'div0001'
+
+function renderInteractiveCommaWidget() {
+  const modes = [
+    { id: 'orig', label: 'Số gốc: 6,27', result: '6,27', note: 'Số ban đầu' },
+    { id: 'mul10', label: '× 10', result: '62,7', note: '➡️ Phẩy nhảy sang PHẢI 1 bước' },
+    { id: 'mul100', label: '× 100', result: '627', note: '➡️ Phẩy nhảy sang PHẢI 2 bước' },
+    { id: 'div0001', label: ': 0,001', result: '6270', note: '➡️ Phẩy nhảy PHẢI 3 bước (thêm số 0)' },
+    { id: 'div10', label: ': 10', result: '0,627', note: '⬅️ Phẩy nhảy sang TRÁI 1 bước' }
+  ];
+  const active = modes.find(m => m.id === commaDemoMode) || modes[1];
+  const chars = active.result.split('');
+
+  return `
+    <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-white to-sky-50 border-2 border-indigo-200 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-black text-indigo-800 uppercase">🎮 Thử Bấm Xem Dấu Phẩy Nhảy (Từ số 6,27)</span>
+        <span class="text-xs font-black text-rose-600">${active.note}</span>
+      </div>
+      <div class="flex flex-wrap justify-center gap-1.5 py-2">
+        ${chars.map(ch => ch === ','
+          ? `<span class="w-8 h-12 rounded-xl bg-rose-600 text-white font-black text-3xl flex items-center justify-center shadow-md animate-bounce">,</span>`
+          : `<span class="w-11 h-12 rounded-xl bg-white border-2 border-sky-400 text-sky-900 font-black text-2xl flex items-center justify-center shadow-sm">${ch}</span>`
+        ).join('')}
+      </div>
+      <div class="flex flex-wrap justify-center gap-2">
+        ${modes.map(m => `
+          <button onclick="setCommaDemoMode('${m.id}')" class="px-3 py-1.5 rounded-xl font-black text-xs transition-all ${commaDemoMode === m.id ? 'bg-indigo-600 text-white shadow' : 'bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50'}">
+            ${m.label}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
 
 export function renderRoadmapTab(st, helpers) {
   const data = CURRICULUM_DATA[st.id];
@@ -136,18 +171,21 @@ export function renderRoadmapTab(st, helpers) {
             <div id="lectureProgressBar" class="bg-indigo-600 h-full transition-all duration-300" style="width: ${lectureProgress}%"></div>
           </div>
 
-          <div class="bg-white p-3 rounded-2xl border border-slate-200">
+          <!-- Visual Diagram + Interactive Comma Shifter -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+            ${currentLecture.interactiveCommaDemo ? renderInteractiveCommaWidget() : ''}
             ${currentLecture.svg}
           </div>
 
+          <!-- Formulas & Example -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300">
-              <div class="font-black text-sm text-amber-900 mb-1">📌 Quy tắc & Công thức cần ghi nhớ:</div>
+              <div class="font-black text-sm text-amber-900 mb-1.5">🌟 Mẹo nhớ siêu nhanh:</div>
               <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">${currentLecture.formula}</pre>
             </div>
             <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-300">
-              <div class="font-black text-sm text-sky-900 mb-1">💡 Ví dụ minh họa dễ hiểu:</div>
-              <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">${currentLecture.example}</p>
+              <div class="font-black text-sm text-sky-900 mb-1.5">💡 Xem ví dụ dễ hiểu:</div>
+              <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">${currentLecture.example}</pre>
             </div>
           </div>
 
@@ -231,6 +269,11 @@ export function registerRoadmapActions({ getActiveStudent, markDailyTaskComplete
   window.restartLectureMedia = () => {
     stopLectureMedia();
     window.playLectureMedia();
+  };
+
+  window.setCommaDemoMode = (mode) => {
+    commaDemoMode = mode;
+    renderAll();
   };
 
   window.submitPracticeTask = (lessonId, title) => {

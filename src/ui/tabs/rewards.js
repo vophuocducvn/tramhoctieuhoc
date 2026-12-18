@@ -33,7 +33,7 @@ export function renderRewardsTab(st) {
             const lvl = (st.companionLevels && st.companionLevels[c.id]) || 1;
             return `
               <button onclick="selectPetForPreview('${c.id}')" class="p-3 rounded-2xl border-2 text-center transition-all flex flex-col items-center ${isPreviewing ? 'bg-indigo-600 text-white border-indigo-900 shadow-md scale-[1.02]' : 'bg-white text-slate-800 border-slate-300 hover:bg-indigo-50'}">
-                <img src="${getPetImageUrl(c.id)}" alt="${c.name}" class="w-14 h-14 rounded-2xl object-cover mb-1.5 border-2 ${isPreviewing ? 'border-amber-300' : 'border-slate-200'}" loading="lazy" />
+                <img src="${getPetImageUrl(c.id, lvl)}" alt="${c.name}" class="w-14 h-14 rounded-2xl object-cover mb-1.5 border-2 ${isPreviewing ? 'border-amber-300' : 'border-slate-200'}" loading="lazy" />
                 <div class="font-black text-xs sm:text-sm leading-tight">${c.name}</div>
                 <div class="text-[11px] font-bold mt-0.5 ${isPreviewing ? 'text-amber-300' : 'text-indigo-600'}">Cấp ${lvl} ${isEquipped ? '• ✓' : ''}</div>
               </button>

@@ -1,15 +1,25 @@
-import robotImg from '../assets/pets/robot.jpg';
-import monkeyImg from '../assets/pets/monkey.jpg';
-import mouseImg from '../assets/pets/mouse.jpg';
-import horseImg from '../assets/pets/horse.jpg';
-import skeletonImg from '../assets/pets/skeleton.jpg';
+import robotLv1 from '../assets/pets/robot_lv1.jpg';
+import robotLv2 from '../assets/pets/robot_lv2.jpg';
+import robotLv3 from '../assets/pets/robot_lv3.jpg';
+import monkeyLv1 from '../assets/pets/monkey_lv1.jpg';
+import monkeyLv2 from '../assets/pets/monkey_lv2.jpg';
+import monkeyLv3 from '../assets/pets/monkey_lv3.jpg';
+import mouseLv1 from '../assets/pets/mouse_lv1.jpg';
+import mouseLv2 from '../assets/pets/mouse_lv2.jpg';
+import mouseLv3 from '../assets/pets/mouse_lv3.jpg';
+import horseLv1 from '../assets/pets/horse_lv1.jpg';
+import horseLv2 from '../assets/pets/horse_lv2.jpg';
+import horseLv3 from '../assets/pets/horse_lv3.jpg';
+import skeletonLv1 from '../assets/pets/skeleton_lv1.jpg';
+import skeletonLv2 from '../assets/pets/skeleton_lv2.jpg';
+import skeletonLv3 from '../assets/pets/skeleton_lv3.jpg';
 
 const PET_IMAGE_MAP = {
-  robot: robotImg,
-  monkey: monkeyImg,
-  mouse: mouseImg,
-  horse: horseImg,
-  skeleton: skeletonImg
+  robot: { 1: robotLv1, 2: robotLv2, 3: robotLv3 },
+  monkey: { 1: monkeyLv1, 2: monkeyLv2, 3: monkeyLv3 },
+  mouse: { 1: mouseLv1, 2: mouseLv2, 3: mouseLv3 },
+  horse: { 1: horseLv1, 2: horseLv2, 3: horseLv3 },
+  skeleton: { 1: skeletonLv1, 2: skeletonLv2, 3: skeletonLv3 }
 };
 
 export const COMPANIONS = [
@@ -19,8 +29,8 @@ export const COMPANIONS = [
     powerTheme: 'Lõi Năng Lượng Lượng Tử',
     levels: [
       { level: 1, icon: '🤖', title: 'Robot Khởi Đầu', power: '120 HP • Tia Laser Nhỏ', cost: 0, desc: 'Trợ lý cơ khí thân thiện giúp bé tính nhẩm nhanh.' },
-      { level: 2, icon: '🦾', title: 'Siêu Chiến Giáp Titan', power: '350 HP • Lá Chắn Plasma + Khiên Lửa', cost: 15, desc: 'Trang bị giáp hợp kim xanh rực sáng, phản lực vai và lõi năng lượng kim cương!' },
-      { level: 3, icon: '🚀', title: 'Thần Robot Vũ Trụ Tối Thượng', power: '999 HP • Cánh Thiên Thần Ánh Sáng & Vương Miện Sao', cost: 30, desc: 'Đôi cánh quang tử khổng lồ, vương miện hoàng kim và hào quang thiên hà xoay quanh!' }
+      { level: 2, icon: '🦾', title: 'Siêu Chiến Giáp Titan', power: '350 HP • Lá Chắn Plasma + Khiên Lửa', cost: 15, desc: 'Trang bị giáp hợp kim xanh-vàng rực sáng, phản lực vai và khiên năng lượng!' },
+      { level: 3, icon: '🚀', title: 'Thần Robot Vũ Trụ Tối Thượng', power: '999 HP • Cánh Thiên Thần & Vương Miện Sao', cost: 30, desc: 'Đôi cánh quang tử khổng lồ, vương miện hoàng kim và hào quang thiên hà!' }
     ]
   },
   {
@@ -28,9 +38,9 @@ export const COMPANIONS = [
     name: 'Khỉ Tôn Ngộ Không',
     powerTheme: 'Cân Đẩu Vân & Gậy Như Ý',
     levels: [
-      { level: 1, icon: '🐒', title: 'Khỉ Con Tinh Nghịch', power: '110 HP • Nhanh Nhẹn', cost: 0, desc: 'Chú khỉ nhỏ lanh lợi luôn cổ vũ bé mỗi khi làm đúng bài.' },
-      { level: 2, icon: '🐵', title: 'Mỹ Hầu Vương Giáp Vàng', power: '340 HP • Gậy Như Ý Phát Sáng', cost: 15, desc: 'Khoác áo choàng đỏ rực, đội mũ lông trĩ và cầm Gậy Như Ý tỏa hào quang!' },
-      { level: 3, icon: '👑', title: 'Tề Thiên Đại Thánh Huyền Thoại', power: '999 HP • Cưỡi Cân Đẩu Vân & Hào Quang Vàng', cost: 30, desc: 'Vòng kim cô hoàng kim rực cháy, cưỡi mây ngũ sắc cùng hào quang thần thánh!' }
+      { level: 1, icon: '🐒', title: 'Khỉ Con Tinh Nghịch', power: '110 HP • Nhanh Nhẹn', cost: 0, desc: 'Chú khỉ nhỏ đáng yêu luôn cổ vũ bé mỗi khi làm đúng bài.' },
+      { level: 2, icon: '🐵', title: 'Mỹ Hầu Vương Giáp Vàng', power: '340 HP • Áo Choàng Đỏ & Gậy Như Ý', cost: 15, desc: 'Khoác áo choàng đỏ rực, đội vòng kim cô và cầm Gậy Như Ý tỏa sáng!' },
+      { level: 3, icon: '👑', title: 'Tề Thiên Đại Thánh Huyền Thoại', power: '999 HP • Cưỡi Mây Ngũ Sắc & Mũ Phượng Hoàng', cost: 30, desc: 'Giáp rồng hoàng kim rực cháy, cưỡi mây ngũ sắc cùng hào quang thần thánh!' }
     ]
   },
   {
@@ -38,9 +48,9 @@ export const COMPANIONS = [
     name: 'Chuột Tia Chớp',
     powerTheme: 'Điện Quang Siêu Tốc',
     levels: [
-      { level: 1, icon: '🐭', title: 'Chuột Nhắt Nhanh Nhẹn', power: '100 HP • Bước Nhảy Nhanh', cost: 0, desc: 'Chú chuột nhỏ dễ thương với đôi tai thính nhạy.' },
-      { level: 2, icon: '🐹', title: 'Chiến Binh Sấm Sét', power: '330 HP • Tia Chớp Xanh Tốc Độ', cost: 15, desc: 'Đuôi tia chớp vàng rực, đeo kính bảo hộ siêu tốc và phóng điện quang!' },
-      { level: 3, icon: '⚡', title: 'Thần Thú Lôi Điện Tối Cao', power: '999 HP • Bão Sấm Sét & Vương Miện Lôi Thần', cost: 30, desc: 'Bao bọc bởi vòng sấm sét hoàng kim rực rỡ và đôi cánh ánh chớp siêu thanh!' }
+      { level: 1, icon: '🐭', title: 'Chuột Nhắt Dễ Thương', power: '100 HP • Nhanh Nhẹn', cost: 0, desc: 'Chú chuột nhỏ dễ thương với đôi tai thính nhạy.' },
+      { level: 2, icon: '🐹', title: 'Chiến Binh Sấm Sét', power: '330 HP • Kính Siêu Tốc & Đuôi Tia Chớp', cost: 15, desc: 'Đeo kính bảo hộ siêu tốc, đuôi tia chớp vàng rực phóng điện quang!' },
+      { level: 3, icon: '⚡', title: 'Thần Thú Lôi Điện Tối Cao', power: '999 HP • Cánh Sấm Sét & Vương Miện Lôi Thần', cost: 30, desc: 'Đôi cánh ánh chớp siêu thanh, vương miện lôi thần và bão sấm sét!' }
     ]
   },
   {
@@ -49,8 +59,8 @@ export const COMPANIONS = [
     powerTheme: 'Cánh Cầu Vồng & Ngọn Lửa Thiêng',
     levels: [
       { level: 1, icon: '🐴', title: 'Ngựa Con Chăm Chỉ', power: '125 HP • Phi Nước Đại', cost: 0, desc: 'Chú ngựa con ngoan ngoãn đồng hành cùng bé trên từng trang vở.' },
-      { level: 2, icon: '🏇', title: 'Chiến Mã Giáp Bạc Bờm Lửa', power: '360 HP • Bờm Lửa Xanh & Giáp Hoàng Gia', cost: 15, desc: 'Đeo giáp ngực chạm khắc ngọc lục bảo với bờm lửa xanh rực sáng!' },
-      { level: 3, icon: '🦄', title: 'Thần Mã Kỳ Lân Pegasus Cầu Vồng', power: '999 HP • Đôi Cánh Thiên Thần & Sừng Pha Lê', cost: 30, desc: 'Sừng kỳ lân cầu vồng lấp lánh, sải đôi cánh thiên thần khổng lồ giữa bầu trời sao!' }
+      { level: 2, icon: '🏇', title: 'Chiến Mã Bờm Xanh Ánh Bạc', power: '360 HP • Bờm Lửa Xanh & Giáp Bạc', cost: 15, desc: 'Khoác ánh giáp bạc huyền ảo cùng bờm lửa xanh rực sáng!' },
+      { level: 3, icon: '🦄', title: 'Thần Mã Kỳ Lân Cầu Vồng', power: '999 HP • Đôi Cánh Cầu Vồng & Sừng Pha Lê', cost: 30, desc: 'Sừng kỳ lân pha lê lấp lánh, sải đôi cánh cầu vồng rực rỡ giữa bầu trời!' }
     ]
   },
   {
@@ -58,27 +68,28 @@ export const COMPANIONS = [
     name: 'Hiệp Sĩ Xương Rồng',
     powerTheme: 'Thanh Kiếm Ánh Sáng & Khiên Hoàng Gia',
     levels: [
-      { level: 1, icon: '💀', title: 'Hiệp Sĩ Xương Nhí', power: '115 HP • Kiếm Gỗ Tập Sự', cost: 0, desc: 'Chàng hiệp sĩ tí hon dũng cảm không ngại bài toán khó.' },
-      { level: 2, icon: '⚔️', title: 'Chiến Binh Giáp Bạc Áo Choàng Đỏ', power: '345 HP • Kiếm Ánh Sáng Xanh', cost: 15, desc: 'Khoác áo choàng đỏ hoàng gia, mũ sắt bạc sáng bóng và thanh kiếm phát quang!' },
-      { level: 3, icon: '🛡️', title: 'Đại Hiệp Sĩ Rồng Vàng Bất Bại', power: '999 HP • Song Kiếm Lửa & Vương Miện Rồng', cost: 30, desc: 'Toàn thân giáp vàng rực rỡ, đội vương miện vua hiệp sĩ cùng hào quang lửa thiêng!' }
+      { level: 1, icon: '💀', title: 'Hiệp Sĩ Tập Sự', power: '115 HP • Kiếm Tập Sự', cost: 0, desc: 'Chàng hiệp sĩ tí hon dũng cảm không ngại bài toán khó.' },
+      { level: 2, icon: '⚔️', title: 'Chiến Binh Giáp Bạc Áo Đỏ', power: '345 HP • Kiếm Pha Lê Xanh', cost: 15, desc: 'Khoác áo choàng đỏ hoàng gia, giáp bạc sáng bóng và thanh kiếm pha lê!' },
+      { level: 3, icon: '🛡️', title: 'Đại Hiệp Sĩ Hoàng Kim Rực Lửa', power: '999 HP • Giáp Rồng Vàng & Kiếm Ánh Dương', cost: 30, desc: 'Toàn thân giáp vàng rực rỡ tỏa hào quang mặt trời bất khả chiến bại!' }
     ]
   }
 ];
 
-export function getPetImageUrl(compId) {
-  return PET_IMAGE_MAP[compId] || PET_IMAGE_MAP.robot;
+export function getPetImageUrl(compId, level = 1) {
+  const pet = PET_IMAGE_MAP[compId] || PET_IMAGE_MAP.robot;
+  return pet[level] || pet[1];
 }
 
 export function getStudentCompanionVisual(st) {
   const comp = COMPANIONS.find(c => c.id === (st.companionId || 'robot')) || COMPANIONS[0];
   const unlockedLvl = (st.companionLevels && st.companionLevels[comp.id]) || 1;
   const stage = comp.levels.find(l => l.level === unlockedLvl) || comp.levels[0];
-  const imageUrl = getPetImageUrl(comp.id);
+  const imageUrl = getPetImageUrl(comp.id, unlockedLvl);
   return { comp, unlockedLvl, stage, imageUrl };
 }
 
 export function renderPetEvolutionSVG(compId, level) {
-  const imgUrl = getPetImageUrl(compId);
+  const imgUrl = getPetImageUrl(compId, level);
   const frameStyle = level === 3
     ? 'ring-4 ring-amber-400 shadow-lg shadow-amber-300/60 bg-gradient-to-br from-amber-100 to-yellow-50'
     : level === 2
@@ -95,7 +106,7 @@ export function renderPetEvolutionSVG(compId, level) {
     <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto my-1">
       ${level === 3 ? `<div class="absolute -inset-2 rounded-3xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 opacity-45 blur-md animate-pulse"></div>` : ''}
       ${level === 2 ? `<div class="absolute -inset-1.5 rounded-3xl bg-sky-400 opacity-25 blur-sm"></div>` : ''}
-      <img src="${imgUrl}" alt="${compId}" class="relative w-full h-full object-cover rounded-3xl ${frameStyle} animate-float" loading="lazy" />
+      <img src="${imgUrl}" alt="${compId} cấp ${level}" class="relative w-full h-full object-cover rounded-3xl ${frameStyle} animate-float" loading="lazy" />
       ${badge}
     </div>
   `;
@@ -148,54 +159,151 @@ export const CURRICULUM_DATA = {
     ],
     topics: [
       {
-        id: 't5_m1', subject: 'Toán', tag: 'Tập 1 • Trọng tâm',
-        title: 'Phép chia số thập phân & Nhân/chia nhẩm với 10; 100; 0,1; 0,01',
-        formula: '• Nhân với 10; 100; 1000: Dịch dấu phẩy sang PHẢI 1; 2; 3 chữ số.\n• Nhân với 0,1; 0,01; 0,001: Dịch dấu phẩy sang TRÁI 1; 2; 3 chữ số.\n• Chia cho 0,1; 0,01; 0,001: Dịch dấu phẩy sang PHẢI 1; 2; 3 chữ số (tức nhân với 10; 100; 1000).',
-        example: 'Ví dụ: 34,81 × 10 = 348,1  |  6,27 : 0,001 = 6270  |  5,83 × 0,1 = 0,583.',
+        id: 't5_m1', subject: 'Toán', tag: 'Mẹo tính nhẩm',
+        title: 'Nhân, chia nhẩm số thập phân với 10; 100; 0,1; 0,01',
+        formula: '👉 Bí kíp dịch dấu phẩy:\n• Nhân 10, 100, 1000 (hoặc Chia 0,1; 0,01; 0,001): Số TO LÊN ➔ Dịch dấu phẩy sang PHẢI (1, 2, 3 bước).\n• Chia 10, 100, 1000 (hoặc Nhân 0,1; 0,01; 0,001): Số NHỎ ĐI ➔ Dịch dấu phẩy sang TRÁI (1, 2, 3 bước).',
+        example: '• 34,81 × 10 = 348,1 (phẩy nhảy sang phải 1 bước)\n• 6,27 : 0,001 = 6270 (phẩy nhảy sang phải 3 bước, thêm số 0)\n• 5,83 × 0,1 = 0,583 (phẩy nhảy sang trái 1 bước)',
         voiceLang: 'vi',
-        voiceScript: 'Ghi nhớ quy tắc tính nhẩm số thập phân: Khi nhân một số thập phân với 0,1; 0,01; 0,001, ta chỉ việc chuyển dấu phẩy của số đó sang bên trái một, hai, ba chữ số. Ngược lại, khi chia cho 0,1; 0,01; 0,001, ta chuyển dấu phẩy sang bên phải một, hai, ba chữ số!',
-        svg: `<svg viewBox="0 0 420 120" class="w-full max-w-md mx-auto"><rect x="10" y="12" width="400" height="96" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/><text x="210" y="42" text-anchor="middle" font-size="18" font-weight="900" fill="#0369a1">6,27 : 0,001 = 6270</text><path d="M125 56 Q175 82 225 56" fill="none" stroke="#e11d48" stroke-width="3" stroke-dasharray="5 3"/><text x="210" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#be123c">Dịch dấu phẩy sang PHẢI 3 chữ số (thêm 1 chữ số 0)</text></svg>`,
+        voiceScript: 'Bí kíp cực dễ nhớ nè! Khi nhân với 10, 100 hoặc chia cho 0,1; 0,01, số sẽ to lên nên con dịch dấu phẩy sang bên phải. Còn khi chia cho 10, 100 hoặc nhân với 0,1; 0,01, số sẽ nhỏ đi nên con dịch dấu phẩy sang bên trái nhé!',
+        interactiveCommaDemo: true,
+        svg: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300">
+              <div class="text-xs font-black text-emerald-800 uppercase mb-1">➡️ DỊCH SANG PHẢI (Số to lên)</div>
+              <div class="text-lg font-black text-slate-800">34<span class="text-slate-400 line-through">,</span>8<span class="text-rose-600 text-2xl">,</span>1</div>
+              <div class="text-xs font-bold text-emerald-700 mt-1">× 10, × 100, : 0,1, : 0,01</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-300">
+              <div class="text-xs font-black text-sky-800 uppercase mb-1">⬅️ DỊCH SANG TRÁI (Số nhỏ đi)</div>
+              <div class="text-lg font-black text-slate-800">0<span class="text-rose-600 text-2xl">,</span>5<span class="text-slate-400 line-through">,</span>83</div>
+              <div class="text-xs font-bold text-sky-700 mt-1">: 10, : 100, × 0,1, × 0,01</div>
+            </div>
+          </div>
+        `,
         practiceTask: 'Đặt tính ra vở ô ly 4 phép tính: 420,6 + 315,47; 820,95 - 487,58; 7,8 × 6,4 và 56,7 : 0,5 rồi nhờ ba mẹ kiểm tra.'
       },
       {
-        id: 't5_m2', subject: 'Toán', tag: 'Hình học • Trọng tâm',
-        title: 'Diện tích Hình Tam Giác, Hình Thang & Chu vi, Diện tích Hình Tròn',
-        formula: '• Hình tam giác: S = (đáy × chiều cao) : 2\n• Hình thang: S = (đáy lớn + đáy bé) × chiều cao : 2\n• Hình tròn: Chu vi C = r × 2 × 3,14 (hoặc d × 3,14)  |  Diện tích S = r × r × 3,14',
-        example: 'Ví dụ: Hình tròn bán kính r = 3 m có S = 3 × 3 × 3,14 = 28,26 m² và C = 3 × 2 × 3,14 = 18,84 m.',
+        id: 't5_m2', subject: 'Toán', tag: 'Hình học Lớp 5',
+        title: 'Công thức Hình Tam Giác, Hình Thang & Hình Tròn',
+        formula: '🔺 Tam giác: S = (Đáy × Chiều cao) : 2\n⏢ Hình thang: S = (Đáy lớn + Đáy bé) × Chiều cao : 2\n⭕ Hình tròn: Chu vi C = r × 2 × 3,14  |  Diện tích S = r × r × 3,14',
+        example: 'Ví dụ Hình tròn bán kính r = 3 m:\n• Diện tích: 3 × 3 × 3,14 = 28,26 (m²)\n• Chu vi: 3 × 2 × 3,14 = 18,84 (m)',
         voiceLang: 'vi',
-        voiceScript: 'Ghi nhớ công thức hình học lớp 5: Diện tích tam giác bằng đáy nhân chiều cao chia 2. Diện tích hình thang bằng tổng độ dài hai đáy nhân chiều cao chia 2. Diện tích hình tròn bằng bán kính nhân bán kính nhân 3,14.',
-        svg: `<svg viewBox="0 0 420 120" class="w-full max-w-md mx-auto"><rect x="10" y="12" width="400" height="96" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><polygon points="75,92 30,92 52,32" fill="#a7f3d0" stroke="#059669" stroke-width="2"/><polygon points="155,32 205,32 225,92 135,92" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><circle cx="325" cy="62" r="32" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="325" y="66" text-anchor="middle" font-size="12" font-weight="900" fill="#92400e">r × r × 3,14</text></svg>`,
+        voiceScript: 'Ba công thức vàng hình học lớp 5: Muốn tính diện tích tam giác ta lấy đáy nhân chiều cao rồi chia cho 2. Muốn tính diện tích hình thang ta lấy tổng độ dài hai đáy nhân với chiều cao rồi chia cho 2. Còn hình tròn thì lấy bán kính nhân bán kính nhân 3,14.',
+        svg: `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-center">
+              <svg viewBox="0 0 160 95" class="w-36 h-24 mx-auto">
+                <polygon points="80,12 20,80 140,80" fill="#a7f3d0" stroke="#059669" stroke-width="2.5"/>
+                <line x1="80" y1="12" x2="80" y2="80" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="92" y="52" font-size="11" font-weight="900" fill="#be123c">cao (h)</text>
+                <text x="80" y="92" text-anchor="middle" font-size="11" font-weight="900" fill="#065f46">đáy (a)</text>
+              </svg>
+              <div class="font-black text-xs text-emerald-900 bg-white rounded-xl py-1 px-2 border border-emerald-200">S = (a × h) : 2</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-sky-50 border-2 border-sky-200 text-center">
+              <svg viewBox="0 0 160 95" class="w-36 h-24 mx-auto">
+                <polygon points="45,18 115,18 142,78 18,78" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+                <line x1="55" y1="18" x2="55" y2="78" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="80" y="13" text-anchor="middle" font-size="10" font-weight="900" fill="#0369a1">đáy bé (b)</text>
+                <text x="76" y="52" font-size="10" font-weight="900" fill="#be123c">cao (h)</text>
+                <text x="80" y="91" text-anchor="middle" font-size="10" font-weight="900" fill="#0369a1">đáy lớn (a)</text>
+              </svg>
+              <div class="font-black text-xs text-sky-900 bg-white rounded-xl py-1 px-2 border border-sky-200">S = (a + b) × h : 2</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 border-2 border-amber-200 text-center">
+              <svg viewBox="0 0 160 95" class="w-36 h-24 mx-auto">
+                <circle cx="80" cy="46" r="34" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+                <circle cx="80" cy="46" r="3" fill="#be123c"/>
+                <line x1="80" y1="46" x2="114" y2="46" stroke="#e11d48" stroke-width="2.5"/>
+                <text x="97" y="40" text-anchor="middle" font-size="11" font-weight="900" fill="#be123c">r</text>
+              </svg>
+              <div class="font-black text-xs text-amber-900 bg-white rounded-xl py-1 px-2 border border-amber-200">S = r × r × 3,14</div>
+            </div>
+          </div>
+        `,
         practiceTask: 'Vẽ vào vở 1 hình tam giác, 1 hình thang và 1 hình tròn tự chọn kích thước rồi tính diện tích.'
       },
       {
-        id: 't5_tv1', subject: 'Tiếng Việt', tag: 'Tập 1 & 2',
-        title: 'Liên kết câu, Từ đa nghĩa & Dấu gạch ngang',
-        formula: '• 3 cách liên kết câu: (1) Lặp từ ngữ; (2) Dùng từ ngữ thay thế (đại từ, từ đồng nghĩa); (3) Dùng từ ngữ nối (tuy nhiên, vì thế, chẳng hạn...).\n• Nghĩa gốc vs Nghĩa chuyển: Nghĩa gốc là nghĩa ban đầu (VD: chân em bé), nghĩa chuyển được suy ra từ nghĩa gốc (VD: chân bàn, chân núi).\n• Dấu gạch ngang: Đánh dấu lời nói trực tiếp, liệt kê, chú thích hoặc nối địa danh.',
-        example: 'Ví dụ: "Trí tuệ nhân tạo có vai trò quan trọng. Nó giúp con người làm việc hiệu quả." -> Từ "Nó" liên kết câu bằng cách thay thế.',
+        id: 't5_tv1', subject: 'Tiếng Việt', tag: 'Ngữ pháp trọng tâm',
+        title: 'Liên kết câu & Phân biệt Nghĩa gốc – Nghĩa chuyển',
+        formula: '🔗 3 cách nối câu mượt mà:\n  1. Lặp từ (lặp lại từ khóa chính)\n  2. Thay thế (dùng đại từ: nó, anh ấy, họ...)\n  3. Từ nối (vì thế, tuy nhiên, nhờ vậy...)\n🌱 Nghĩa gốc vs Nghĩa chuyển:\n  • Nghĩa gốc: Nghĩa thật ban đầu (chân em bé 🦵)\n  • Nghĩa chuyển: Suy ra từ nghĩa gốc (chân bàn 🪑, chân núi ⛰️)',
+        example: '"Trí tuệ nhân tạo rất thông minh. Nó giúp con người làm việc nhanh hơn."\n➔ Từ "Nó" thay thế cho "Trí tuệ nhân tạo" để không bị lặp từ!',
         voiceLang: 'vi',
-        voiceScript: 'Để các câu trong đoạn văn gắn kết chặt chẽ với nhau, chúng ta sử dụng 3 biện pháp liên kết câu: lặp từ ngữ, dùng từ ngữ thay thế như đại từ, và dùng từ ngữ nối như vì thế, tuy nhiên, mặt khác.',
-        svg: `<svg viewBox="0 0 420 120" class="w-full max-w-md mx-auto"><rect x="10" y="12" width="400" height="96" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/><rect x="26" y="32" width="112" height="54" rx="10" fill="#ffe4e6" stroke="#f43f5e"/><text x="82" y="63" text-anchor="middle" font-size="13" font-weight="900" fill="#9f1239">1. Lặp từ ngữ</text><rect x="154" y="32" width="112" height="54" rx="10" fill="#ffe4e6" stroke="#f43f5e"/><text x="210" y="63" text-anchor="middle" font-size="13" font-weight="900" fill="#9f1239">2. Từ thay thế</text><rect x="282" y="32" width="112" height="54" rx="10" fill="#ffe4e6" stroke="#f43f5e"/><text x="338" y="63" text-anchor="middle" font-size="13" font-weight="900" fill="#9f1239">3. Từ ngữ nối</text></svg>`,
-        practiceTask: 'Mở tab Sổ Tay & Luyện Nói, viết một đoạn văn ngắn (4-5 câu) nêu ý kiến về việc giữ gìn vệ sinh trường lớp.'
+        voiceScript: 'Để viết đoạn văn hay và không bị lặp từ, con nhớ 3 cách liên kết câu: lặp từ ngữ, dùng đại từ thay thế như nó, anh ấy, và dùng từ ngữ nối như vì thế, tuy nhiên. Còn từ mang nghĩa gốc là nghĩa ban đầu như chân em bé, nghĩa chuyển là nghĩa suy ra như chân bàn, chân núi.',
+        svg: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-200 space-y-2">
+              <div class="text-xs font-black text-rose-800 uppercase">🔗 Liên kết câu bằng từ thay thế</div>
+              <div class="bg-white p-2.5 rounded-xl border border-rose-200 text-xs sm:text-sm font-bold text-slate-800">
+                <span class="bg-sky-100 text-sky-900 px-1.5 py-0.5 rounded font-black">Cây bàng</span> tỏa bóng mát. <span class="bg-sky-600 text-white px-1.5 py-0.5 rounded font-black">Nó</span> là bạn của học trò.
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200 space-y-2">
+              <div class="text-xs font-black text-amber-800 uppercase">🌱 Nghĩa gốc vs Nghĩa chuyển</div>
+              <div class="flex items-center justify-around bg-white p-2.5 rounded-xl border border-amber-200 text-xs font-black">
+                <span class="text-emerald-700">🦵 Chân bé (Gốc)</span>
+                <span class="text-slate-400">➔</span>
+                <span class="text-indigo-700">🪑 Chân bàn (Chuyển)</span>
+              </div>
+            </div>
+          </div>
+        `,
+        practiceTask: 'Đặt 2 câu có dùng từ "Nó" để thay thế và 1 câu có dùng từ "chân" mang nghĩa chuyển.'
       },
       {
         id: 't5_en1', subject: 'Tiếng Anh', tag: 'Global Success 5',
-        title: 'Unit 7: Our favourite school activities (Hoạt động yêu thích ở trường)',
-        formula: '• Hỏi bạn thích hoạt động gì ở trường: What school activity does he/she like?\n• Trả lời: He/She likes + V-ing (doing projects, reading books, playing games, solving maths problems).',
-        example: 'Example: What school activity does Minh like? — He likes solving maths problems because he thinks it is fun!',
+        title: 'Unit 7: Hỏi đáp về hoạt động yêu thích ở trường',
+        formula: '❓ Hỏi: What school activity does he/she like?\n💬 Đáp: He/She likes + V-ing\n  • reading books (đọc sách)\n  • solving maths problems (giải toán)\n  • doing projects (làm dự án)',
+        example: 'Minh: What school activity does Lan like?\nHoa: She likes reading books in the library!',
         voiceLang: 'en',
         voiceScript: 'What school activity does he like? He likes doing projects and solving maths problems. What school activity does she like? She likes reading books in the library.',
-        svg: `<svg viewBox="0 0 420 120" class="w-full max-w-md mx-auto"><rect x="10" y="12" width="400" height="96" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/><text x="210" y="46" text-anchor="middle" font-size="15" font-weight="900" fill="#312e81">What school activity does he/she like?</text><text x="210" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="#4338ca">➔ He / She likes + Verb-ing (reading, singing...)</text></svg>`,
-        practiceTask: 'Vào Phòng Thu Phát Âm Tiếng Anh để luyện đọc to 3 mẫu câu Unit 7 đạt trên 80 điểm.'
+        svg: `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
+            <div class="p-3 rounded-2xl bg-indigo-50 border-2 border-indigo-200">
+              <div class="text-3xl mb-1">📚</div>
+              <div class="font-black text-xs text-indigo-900">reading books</div>
+              <div class="text-[11px] font-bold text-slate-500">đọc sách</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-sky-50 border-2 border-sky-200">
+              <div class="text-3xl mb-1">🧮</div>
+              <div class="font-black text-xs text-sky-900">solving maths problems</div>
+              <div class="text-[11px] font-bold text-slate-500">giải toán</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+              <div class="text-3xl mb-1">🎨</div>
+              <div class="font-black text-xs text-emerald-900">doing projects</div>
+              <div class="text-[11px] font-bold text-slate-500">làm dự án</div>
+            </div>
+          </div>
+        `,
+        practiceTask: 'Đọc to 3 mẫu câu: "He likes reading books", "She likes doing projects", "He likes solving maths problems".'
       },
       {
-        id: 't5_it1', subject: 'Tin học', tag: 'Scratch & Bản quyền',
-        title: 'Bản quyền nội dung thông tin & Lập trình Scratch (Lặp, Rẽ nhánh, Biến số)',
-        formula: '• Bản quyền thông tin: Quyền của tác giả cho phép hoặc không cho phép người khác sử dụng sản phẩm số của mình.\n• Scratch: Cấu trúc tuần tự, Cấu trúc lặp, Cấu trúc rẽ nhánh (nếu... thì... / nếu... thì... nếu không thì...), và Biến số.\n• Word: B (đậm), I (nghiêng), U (gạch chân), A (màu chữ).',
-        example: 'Ví dụ: Chương trình "Mèo bắt bóng" dùng vòng lặp liên tục và khối rẽ nhánh "nếu đang chạm quả bóng thì thay đổi Điểm một lượng 1".',
+        id: 't5_it1', subject: 'Tin học', tag: 'Scratch & Word',
+        title: 'Khối lệnh Scratch, Bản quyền số & Nút lệnh Word',
+        formula: '💻 Khối lệnh Scratch:\n  • Lặp (lặp lại n lần / liên tục)\n  • Rẽ nhánh (nếu... thì... / nếu... thì... nếu không thì...)\n©️ Bản quyền: Dùng ảnh/bài của người khác phải xin phép & ghi rõ nguồn.\n📝 Word: B (Đậm) • I (Nghiêng) • U (Gạch chân) • A (Màu chữ)',
+        example: 'Ví dụ Scratch: Nếu [chạm bóng] thì [tăng Điểm lên 1].\nVí dụ Word: Chọn chữ rồi bấm nút B để in đậm tiêu đề.',
         voiceLang: 'vi',
-        voiceScript: 'Trong lập trình Scratch lớp 5, cấu trúc rẽ nhánh gồm dạng thiếu nếu điều kiện thì công việc, và dạng đủ nếu điều kiện thì công việc 1 nếu không thì công việc 2. Khi sử dụng thông tin của người khác, cần được tác giả cho phép và ghi rõ nguồn tin.',
-        svg: `<svg viewBox="0 0 420 120" class="w-full max-w-md mx-auto"><rect x="10" y="12" width="400" height="96" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/><rect x="30" y="26" width="360" height="28" rx="8" fill="#f59e0b"/><text x="210" y="45" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">nếu &lt;đang chạm con trỏ chuột?&gt; thì</text><rect x="55" y="60" width="310" height="24" rx="8" fill="#8b5cf6"/><text x="210" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">thay đổi hiệu ứng màu một lượng 3</text></svg>`,
-        practiceTask: 'Mở phần mềm Scratch trên máy tính, tạo chương trình nhập chiều dài a, chiều rộng b và thông báo chu vi hình chữ nhật (a + b) × 2.'
+        voiceScript: 'Trong Scratch lớp 5, khối lệnh rẽ nhánh dùng từ khóa Nếu thì. Trong Word, nút chữ B giúp in đậm, chữ I in nghiêng, chữ U gạch chân và chữ A có gạch màu dùng để đổi màu chữ.',
+        svg: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-1.5">
+              <div class="text-xs font-black text-amber-900">🐱 Khối lệnh Scratch</div>
+              <div class="bg-amber-500 text-white font-black text-xs px-3 py-1.5 rounded-lg shadow-sm">nếu &lt;đang chạm quả bóng?&gt; thì</div>
+              <div class="ml-4 bg-orange-500 text-white font-black text-xs px-3 py-1.5 rounded-lg shadow-sm">thay đổi [Điểm] một lượng (1)</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200 space-y-2 text-center">
+              <div class="text-xs font-black text-sky-900">📝 Nút lệnh định dạng Word</div>
+              <div class="flex justify-center gap-2">
+                <span class="w-10 h-10 rounded-xl bg-white border-2 border-slate-300 flex items-center justify-center font-black text-lg">B</span>
+                <span class="w-10 h-10 rounded-xl bg-white border-2 border-slate-300 flex items-center justify-center italic font-serif font-black text-lg">I</span>
+                <span class="w-10 h-10 rounded-xl bg-white border-2 border-slate-300 flex items-center justify-center underline font-black text-lg">U</span>
+                <span class="w-10 h-10 rounded-xl bg-white border-2 border-slate-300 flex flex-col items-center justify-center font-black text-base"><span>A</span><span class="w-5 h-1 bg-rose-500 rounded"></span></span>
+              </div>
+            </div>
+          </div>
+        `,
+        practiceTask: 'Mở phần mềm Scratch trên máy tính, tạo chương trình nhân vật di chuyển khi bấm phím mũi tên.'
       }
     ]
   },
@@ -219,33 +327,56 @@ export const CURRICULUM_DATA = {
     ],
     topics: [
       {
-        id: 'v1_tv1', subject: 'Tiếng Việt', tag: 'Lớp 1A8 • Chính tả',
-        title: 'Quy tắc vàng chính tả: c/k, g/gh, ng/ngh',
-        formula: '• Các chữ k, gh, ngh chỉ đứng trước 3 nguyên âm: e, ê, i.\n• Các chữ c, g, ng đứng trước các âm còn lại (a, ă, â, o, ô, ơ, u, ư).',
-        example: 'Ví dụ: con cá, cái kéo, gà gô, ghế gỗ, con nghé, củ nghệ.',
+        id: 'v1_tv1', subject: 'Tiếng Việt', tag: 'Chính tả Lớp 1',
+        title: 'Mẹo nhớ siêu dễ: k, gh, ngh đi với e, ê, i',
+        formula: '🌸 Nhóm đặc biệt (k, gh, ngh): Chỉ chơi với 3 bạn chữ e, ê, i!\n🍀 Nhóm còn lại (c, g, ng): Đi với các chữ khác (a, o, ô, ơ, u, ư...).',
+        example: '• k, gh, ngh: ✂️ cái kéo, 🪑 ghế gỗ, 🐃 con nghé\n• c, g, ng: 🐟 con cá, 🐓 gà gô, 🌽 bắp ngô',
         voiceLang: 'vi',
-        voiceScript: 'Bé Ái Vy ghi nhớ quy tắc chính tả nhé: Các chữ ca, gờ ghép, ngờ ghép chỉ kết hợp với ba chữ e, ê, i. Ví dụ: cái kéo, ghế gỗ, con nghé!',
-        svg: `<svg viewBox="0 0 420 120" class="w-full max-w-md mx-auto"><rect x="10" y="12" width="400" height="96" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/><text x="210" y="48" text-anchor="middle" font-size="18" font-weight="900" fill="#be123c">k, gh, ngh  +  e, ê, i</text><text x="210" y="82" text-anchor="middle" font-size="14" font-weight="800" fill="#881337">Ví dụ: cái kéo • ghế gỗ • con nghé</text></svg>`,
+        voiceScript: 'Bé Ái Vy ơi, con nhớ mẹo này nhé: Ba chữ ca, gờ ghép, ngờ ghép chỉ đi với ba chữ e, ê, i. Ví dụ như cái kéo, ghế gỗ, con nghé!',
+        svg: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
+            <div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-300">
+              <div class="text-base font-black text-rose-700">k, gh, ngh + (e, ê, i)</div>
+              <div class="text-sm font-bold text-slate-800 mt-1.5">✂️ cái kéo • 🪑 ghế gỗ • 🐃 con nghé</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300">
+              <div class="text-base font-black text-emerald-700">c, g, ng + (a, o, u...)</div>
+              <div class="text-sm font-bold text-slate-800 mt-1.5">🐟 con cá • 🐓 gà gô • 🌽 bắp ngô</div>
+            </div>
+          </div>
+        `,
         practiceTask: 'Tập viết 2 dòng từ: "ghế gỗ, con nghé, cái kéo" vào vở ô ly thật nắn nót rồi nhờ ba mẹ chấm điểm.'
       },
       {
-        id: 'v1_m1', subject: 'Toán', tag: 'Lớp 1A8 • Phép tính',
-        title: 'Phép cộng, phép trừ trong phạm vi 10 & Nhận biết hình học',
-        formula: '• Thêm vào thì làm phép CỘNG (+).\n• Bớt đi, bay đi, cho đi thì làm phép TRỪ (-).\n• Số 0 cộng với số nào cũng bằng chính số đó.',
-        example: 'Ví dụ: Có 6 quả táo, mẹ cho thêm 3 quả táo. Có tất cả: 6 + 3 = 9 (quả táo).',
+        id: 'v1_m1', subject: 'Toán', tag: 'Phép tính Lớp 1',
+        title: 'Cộng (+) và Trừ (-) trong phạm vi 10',
+        formula: '➕ Thêm vào / Có tất cả ➔ Làm phép CỘNG (+)\n➖ Bớt đi / Bay đi / Còn lại ➔ Làm phép TRỪ (-)',
+        example: 'Có 6 quả táo 🍎, mẹ cho thêm 3 quả táo 🍏.\nCó tất cả: 6 + 3 = 9 (quả táo).',
         voiceLang: 'vi',
         voiceScript: 'Bé Ái Vy ơi, khi bài toán có từ thêm vào hoặc có tất cả, con làm phép tính cộng. Khi có từ bớt đi hoặc còn lại, con làm phép tính trừ nhé!',
-        svg: `<svg viewBox="0 0 420 120" class="w-full max-w-md mx-auto"><rect x="10" y="12" width="400" height="96" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/><text x="210" y="48" text-anchor="middle" font-size="20" font-weight="900" fill="#0369a1">6 + 3 = 9   |   10 - 4 = 6</text><text x="210" y="82" text-anchor="middle" font-size="14" font-weight="800" fill="#0c4a6e">Thêm vào (+)   •   Bớt đi (-)</text></svg>`,
+        svg: `
+          <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 text-center space-y-2">
+            <div class="text-xl sm:text-2xl tracking-widest">🍎🍎🍎🍎🍎🍎 <span class="font-black text-sky-700">+</span> 🍏🍏🍏 <span class="font-black text-sky-700">= 9</span></div>
+            <div class="text-sm font-black text-sky-900">6 quả + 3 quả = 9 quả táo</div>
+          </div>
+        `,
         practiceTask: 'Đọc thuộc lòng bảng cộng trừ trong phạm vi 10 cho ba mẹ hoặc anh Thịnh nghe.'
       },
       {
-        id: 'v1_en1', subject: 'Tiếng Anh', tag: 'Lớp 1 • Làm quen',
-        title: 'Màu sắc & Số đếm tiếng Anh (Colors & Numbers 1–10)',
-        formula: '• Red (màu đỏ), Blue (xanh dương), Yellow (màu vàng), Green (xanh lá).\n• One (1), Two (2), Three (3), Four (4), Five (5).',
-        example: 'Example: It is a red apple. I have five books.',
+        id: 'v1_en1', subject: 'Tiếng Anh', tag: 'Làm quen Lớp 1',
+        title: 'Màu sắc & Số đếm 1 – 5 (Colors & Numbers)',
+        formula: '🎨 Màu sắc: Red (đỏ) • Blue (xanh dương) • Yellow (vàng) • Green (xanh lá)\n🔢 Số đếm: One (1) • Two (2) • Three (3) • Four (4) • Five (5)',
+        example: 'It is a red apple (Đây là quả táo màu đỏ).\nI have five books (Con có 5 quyển sách).',
         voiceLang: 'en',
         voiceScript: 'Red, blue, yellow, green. One, two, three, four, five!',
-        svg: `<svg viewBox="0 0 420 120" class="w-full max-w-md mx-auto"><rect x="10" y="12" width="400" height="96" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/><circle cx="95" cy="60" r="24" fill="#ef4444"/><circle cx="170" cy="60" r="24" fill="#3b82f6"/><circle cx="245" cy="60" r="24" fill="#eab308"/><circle cx="320" cy="60" r="24" fill="#22c55e"/></svg>`,
+        svg: `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+            <div class="p-2.5 rounded-2xl bg-rose-500 text-white font-black text-xs shadow">🔴 Red (Đỏ)</div>
+            <div class="p-2.5 rounded-2xl bg-blue-500 text-white font-black text-xs shadow">🔵 Blue (Xanh dương)</div>
+            <div class="p-2.5 rounded-2xl bg-yellow-400 text-yellow-950 font-black text-xs shadow">🟡 Yellow (Vàng)</div>
+            <div class="p-2.5 rounded-2xl bg-emerald-500 text-white font-black text-xs shadow">🟢 Green (Xanh lá)</div>
+          </div>
+        `,
         practiceTask: 'Chỉ vào 4 đồ vật trong phòng và gọi tên màu sắc bằng Tiếng Anh (Red, Blue, Yellow, Green).'
       }
     ]
