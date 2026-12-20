@@ -43,8 +43,8 @@ export function renderHabitsAndPiggyTab(st) {
               <div class="text-xs font-black text-sky-800 uppercase">⏳ Đang chờ ba mẹ duyệt (${pendingForChild.length}):</div>
               ${pendingForChild.map(p => `
                 <div class="text-xs font-bold text-slate-700 flex justify-between">
-                  <span>• ${p.category === 'piggy' ? `Gửi Heo đất ${Number(p.amount).toLocaleString('vi-VN')}đ (${p.source})` : p.title}</span>
-                  <span class="text-amber-700 font-black">${p.category === 'piggy' ? 'Chờ nhận tiền' : `+${p.stars}⭐`}</span>
+                  <span>• ${p.category === 'piggy' ? `Gửi Heo đất ${Number(p.amount).toLocaleString('vi-VN')}đ (${p.source})` : p.category === 'reward' ? `Đổi quà: ${p.title}` : p.title}</span>
+                  <span class="${p.category === 'reward' ? 'text-rose-600' : 'text-amber-700'} font-black">${p.category === 'piggy' ? 'Chờ nhận tiền' : p.category === 'reward' ? `-${p.stars}⭐` : `+${p.stars}⭐`}</span>
                 </div>
               `).join('')}
             </div>

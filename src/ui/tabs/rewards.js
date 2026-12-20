@@ -129,12 +129,14 @@ export function renderRewardsTab(st) {
             <h4 class="text-base font-black text-slate-800">🎟️ Phiếu Đổi Quà Của ${st.name} (Đưa ba mẹ đối chiếu)</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               ${st.redeemedRewards.map(v => `
-                <div class="p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 flex items-center justify-between">
+                <div class="p-3 rounded-2xl ${v.status === 'pending' ? 'bg-sky-50 border-2 border-sky-300' : 'bg-amber-50 border-2 border-amber-300'} flex items-center justify-between gap-2">
                   <div>
                     <div class="font-black text-sm text-slate-800">${v.name}</div>
                     <div class="text-xs font-bold text-slate-500">Mã phiếu: ${v.code} • ${v.date}</div>
                   </div>
-                  <span class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-xs font-black">Đã đổi (-${v.cost}⭐)</span>
+                  <span class="px-2.5 py-1 rounded-xl ${v.status === 'pending' ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white'} text-xs font-black shrink-0">
+                    ${v.status === 'pending' ? `⏳ Chờ duyệt (-${v.cost}⭐)` : `✅ Đã duyệt (-${v.cost}⭐)`}
+                  </span>
                 </div>
               `).join('')}
             </div>
@@ -211,8 +213,14 @@ export function registerRewardsActions({ getActiveStudent, renderAll, playSound 
     const r = (window.appState.rewardsCatalog || []).find(item => item.id === rewardId);
     const st = getActiveStudent();
     if (!r) return;
-    if (st.stars < r.cost) {
-      showToast(`Con cần thêm ${r.cost - st.stars} ⭐ nữa để đổi món quà này nhé!`, 'amber');
+
+    const pendingStars = (window.appState.pendingApprovals || [])
+      .filter(p => p.studentId === st.id && p.category === 'reward')
+      .reduce((sum, p) => sum + (Number(p.stars) || 0), 0);
+    const availableStars = (st.stars || 0) - pendingStars;
+
+    if (availableStars < r.cost) {
+      showToast(`Con đang có ${st.stars} ⭐ (${pendingStars} ⭐ chờ duyệt quà khác), cần thêm ${r.cost - availableStars} ⭐ nữa để đổi món quà này nhé!`, 'amber');
       return;
     }
 
@@ -226,24 +234,31 @@ export function registerRewardsActions({ getActiveStudent, renderAll, playSound 
       rewardTitle = surprises[randInt(0, surprises.length - 1)];
     }
 
-    st.stars -= r.cost;
-    st.starLogs.unshift({
-      id: 'red_' + Date.now(),
-      delta: -r.cost,
-      reason: `Đổi quà: ${rewardTitle}`,
-      date: new Date().toLocaleDateString('vi-VN'),
-      by: st.name
+    const code = 'QT-' + randInt(1000, 9999);
+    const todayStr = new Date().toLocaleDateString('vi-VN');
+    if (!Array.isArray(window.appState.pendingApprovals)) window.appState.pendingApprovals = [];
+    window.appState.pendingApprovals.unshift({
+      id: 'rew_' + Date.now(),
+      studentId: st.id,
+      category: 'reward',
+      title: rewardTitle,
+      stars: r.cost,
+      voucherCode: code,
+      createdAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + todayStr
     });
+
+    if (!Array.isArray(st.redeemedRewards)) st.redeemedRewards = [];
     st.redeemedRewards.unshift({
-      code: 'QT-' + randInt(1000, 9999),
+      code,
       name: rewardTitle,
       cost: r.cost,
-      date: new Date().toLocaleDateString('vi-VN')
+      status: 'pending',
+      date: todayStr
     });
 
     playSound('star');
-    saveStateToCloud({ studentId: st.id });
+    saveStateToCloud({ studentId: st.id, includeFamily: true });
     renderAll();
-    showToast(`Chúc mừng ${st.name} đã đổi thành công: ${rewardTitle}!`, 'emerald');
+    showToast(`Đã gửi yêu cầu đổi "${rewardTitle}" sang Góc Ba Mẹ chờ duyệt & trừ ${r.cost}⭐!`, 'emerald');
   };
 }

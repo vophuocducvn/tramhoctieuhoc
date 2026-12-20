@@ -20,36 +20,83 @@ export function renderParentTab() {
 
   if (activeParentTab === 'approvals') {
     const list = window.appState.pendingApprovals || [];
+    const thinh = window.appState.profiles.thinh;
+    const vy = window.appState.profiles.vy;
+    const rewards = window.appState.rewardsCatalog || [];
+    const defaultCost = rewards[0]?.cost || 10;
+
     container.innerHTML = `
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
-        <h4 class="text-lg font-black text-slate-800">✅ Duyệt Bài Thực Hành, Việc Nhà & Tiền Tiết Kiệm (${list.length})</h4>
-        ${list.length === 0 ? `
-          <p class="text-sm font-bold text-slate-500 py-6 text-center bg-slate-50 rounded-2xl">Hiện không có yêu cầu nào đang chờ duyệt.</p>
-        ` : `
-          <div class="space-y-3">
-            ${list.map(item => {
-              const child = window.appState.profiles[item.studentId];
-              const isPiggy = item.category === 'piggy';
-              return `
-                <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${item.studentId === 'thinh' ? 'bg-sky-600 text-white' : 'bg-rose-600 text-white'}">${child.name}</span>
-                    <span class="text-xs font-bold text-slate-500 ml-2">${item.createdAt}</span>
-                    <div class="font-black text-sm sm:text-base text-slate-800 mt-1">
-                      ${isPiggy ? `🐷 Gửi Heo đất: ${Number(item.amount).toLocaleString('vi-VN')}đ (${item.source} - ${item.note})` : item.title}
+      <div class="space-y-5">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+          <h4 class="text-lg font-black text-slate-800">✅ Duyệt Đổi Quà, Bài Thực Hành, Việc Nhà & Tiền Tiết Kiệm (${list.length})</h4>
+          ${list.length === 0 ? `
+            <p class="text-sm font-bold text-slate-500 py-5 text-center bg-slate-50 rounded-2xl">Hiện không có yêu cầu nào đang chờ duyệt.</p>
+          ` : `
+            <div class="space-y-3">
+              ${list.map(item => {
+                const child = window.appState.profiles[item.studentId];
+                const isPiggy = item.category === 'piggy';
+                const isReward = item.category === 'reward';
+                const desc = isPiggy
+                  ? `🐷 Gửi Heo đất: ${Number(item.amount).toLocaleString('vi-VN')}đ (${escapeHtml(item.source)} - ${escapeHtml(item.note)})`
+                  : isReward
+                  ? `🎁 Yêu cầu đổi quà: ${escapeHtml(item.title)} ${item.voucherCode ? `(Mã: ${escapeHtml(item.voucherCode)})` : ''}`
+                  : escapeHtml(item.title);
+                const btnLabel = isPiggy
+                  ? `✔ Đã nhận ${Number(item.amount).toLocaleString('vi-VN')}đ`
+                  : isReward
+                  ? `✔ Duyệt & Trừ ${item.stars}⭐`
+                  : `✔ Duyệt (+${item.stars}⭐)`;
+                return `
+                  <div class="p-4 rounded-2xl border-2 ${isReward ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200 bg-slate-50'} flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${item.studentId === 'thinh' ? 'bg-sky-600 text-white' : 'bg-rose-600 text-white'}">${child.name}</span>
+                      <span class="text-xs font-bold text-slate-500 ml-2">${item.createdAt}</span>
+                      <div class="font-black text-sm sm:text-base text-slate-800 mt-1">${desc}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button onclick="approvePendingItem('${item.id}')" class="${isReward ? 'bg-amber-500 hover:bg-amber-400' : 'bg-emerald-600 hover:bg-emerald-500'} text-white font-black px-4 py-2 rounded-xl text-sm">
+                        ${btnLabel}
+                      </button>
+                      <button onclick="rejectPendingItem('${item.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-black px-3 py-2 rounded-xl text-sm">✕ Từ chối</button>
                     </div>
                   </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="approvePendingItem('${item.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-4 py-2 rounded-xl text-sm">
-                      ${isPiggy ? `✔ Đã nhận ${Number(item.amount).toLocaleString('vi-VN')}đ` : `✔ Duyệt (+${item.stars}⭐)`}
-                    </button>
-                    <button onclick="rejectPendingItem('${item.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-black px-3 py-2 rounded-xl text-sm">✕ Từ chối</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-amber-200 space-y-4">
+          <div>
+            <h4 class="text-lg font-black text-slate-800">🎁 Ghi Nhận & Trừ Sao Đổi Quà Trực Tiếp</h4>
+            <p class="text-xs font-bold text-slate-500">Dùng khi con đã nhận quà thực tế (VD: Rubik, Truyện tranh...) để trừ Sao và lưu phiếu đối chiếu.</p>
           </div>
-        `}
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-black text-slate-600 uppercase mb-1">Chọn bé</label>
+              <select id="pDirectRewChild" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold bg-white text-sm">
+                <option value="thinh">🚀 ${thinh.name} (${thinh.stars} ⭐)</option>
+                <option value="vy">🦄 ${vy.name} (${vy.stars} ⭐)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-black text-slate-600 uppercase mb-1">Chọn quà hoặc nhập tên quà</label>
+              <select id="pDirectRewSelect" onchange="onDirectRewardSelectChange()" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold bg-white text-sm mb-2">
+                ${rewards.map(r => `<option value="${r.id}">${r.icon} ${escapeHtml(r.name)} (${r.cost}⭐)</option>`).join('')}
+                <option value="custom">✏️ Tự nhập tên món quà khác...</option>
+              </select>
+              <input type="text" id="pDirectRewCustomName" placeholder="Nhập tên quà (VD: Khối Rubik / Truyện tranh)" class="hidden w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-600 uppercase mb-1">Số Sao trừ</label>
+              <input type="number" id="pDirectRewCost" min="1" value="${defaultCost}" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-black text-sm" />
+            </div>
+          </div>
+          <button onclick="applyDirectRewardRedemption()" class="bg-amber-500 hover:bg-amber-400 text-white font-black px-5 py-2.5 rounded-xl text-sm">
+            ✔ Xác Nhận Đổi Quà & Trừ Sao
+          </button>
+        </div>
       </div>
     `;
   }
@@ -402,7 +449,8 @@ export function registerParentActions({ renderAll, playSound }) {
     const st = window.appState.profiles[item.studentId];
 
     if (item.category === 'piggy') {
-      st.piggyBalance += Number(item.amount);
+      st.piggyBalance = (st.piggyBalance || 0) + Number(item.amount);
+      if (!Array.isArray(st.piggyLogs)) st.piggyLogs = [];
       st.piggyLogs.unshift({
         id: 'plog_' + Date.now(),
         type: 'deposit',
@@ -413,8 +461,29 @@ export function registerParentActions({ renderAll, playSound }) {
         date: new Date().toLocaleDateString('vi-VN')
       });
       showToast(`Đã xác nhận +${Number(item.amount).toLocaleString('vi-VN')}đ vào Heo Đất của ${st.name}!`, 'emerald');
+    } else if (item.category === 'reward') {
+      const cost = Number(item.stars) || 0;
+      if ((st.stars || 0) < cost) {
+        showToast(`${st.name} hiện chỉ có ${st.stars || 0} ⭐, không đủ ${cost} ⭐ để duyệt món quà này!`, 'rose');
+        return;
+      }
+      st.stars = Math.max(0, (st.stars || 0) - cost);
+      if (!Array.isArray(st.starLogs)) st.starLogs = [];
+      st.starLogs.unshift({
+        id: 'slog_' + Date.now(),
+        delta: -cost,
+        reason: `Duyệt đổi quà: ${item.title}`,
+        date: new Date().toLocaleDateString('vi-VN'),
+        by: 'Ba Mẹ duyệt'
+      });
+      if (Array.isArray(st.redeemedRewards) && item.voucherCode) {
+        const voucher = st.redeemedRewards.find(v => v.code === item.voucherCode);
+        if (voucher) voucher.status = 'approved';
+      }
+      showToast(`Đã duyệt quà "${item.title}" và trừ ${cost}⭐ của ${st.name}!`, 'emerald');
     } else {
-      st.stars += Number(item.stars);
+      st.stars = (st.stars || 0) + Number(item.stars);
+      if (!Array.isArray(st.starLogs)) st.starLogs = [];
       st.starLogs.unshift({
         id: 'slog_' + Date.now(),
         delta: Number(item.stars),
@@ -433,11 +502,89 @@ export function registerParentActions({ renderAll, playSound }) {
   };
 
   window.rejectPendingItem = (reqId) => {
-    window.appState.pendingApprovals = window.appState.pendingApprovals.filter(i => i.id !== reqId);
-    saveStateToCloud({ includeFamily: true });
+    const item = (window.appState.pendingApprovals || []).find(i => i.id === reqId);
+    window.appState.pendingApprovals = (window.appState.pendingApprovals || []).filter(i => i.id !== reqId);
+    if (item && item.category === 'reward' && item.voucherCode) {
+      const st = window.appState.profiles[item.studentId];
+      if (st && Array.isArray(st.redeemedRewards)) {
+        st.redeemedRewards = st.redeemedRewards.filter(v => v.code !== item.voucherCode);
+      }
+      saveStateToCloud({ studentId: item.studentId, includeFamily: true });
+    } else {
+      saveStateToCloud({ includeFamily: true });
+    }
     renderAll();
     renderParentTab();
     showToast('Đã từ chối yêu cầu.', 'rose');
+  };
+
+  window.onDirectRewardSelectChange = () => {
+    const sel = document.getElementById('pDirectRewSelect');
+    const customInput = document.getElementById('pDirectRewCustomName');
+    const costInput = document.getElementById('pDirectRewCost');
+    if (!sel || !customInput || !costInput) return;
+    if (sel.value === 'custom') {
+      customInput.classList.remove('hidden');
+      customInput.focus();
+    } else {
+      customInput.classList.add('hidden');
+      const r = (window.appState.rewardsCatalog || []).find(x => x.id === sel.value);
+      if (r) costInput.value = r.cost;
+    }
+  };
+
+  window.applyDirectRewardRedemption = () => {
+    const childId = document.getElementById('pDirectRewChild').value;
+    const selVal = document.getElementById('pDirectRewSelect').value;
+    const customName = document.getElementById('pDirectRewCustomName').value.trim();
+    const cost = Number(document.getElementById('pDirectRewCost').value);
+    const st = window.appState.profiles[childId];
+    if (!st) return;
+
+    let rewardName = customName;
+    if (selVal !== 'custom') {
+      const r = (window.appState.rewardsCatalog || []).find(x => x.id === selVal);
+      if (r) rewardName = r.name;
+    }
+
+    if (!rewardName) {
+      showToast('Ba mẹ vui lòng nhập tên món quà!', 'rose');
+      return;
+    }
+    if (!cost || cost <= 0) {
+      showToast('Ba mẹ vui lòng nhập số Sao hợp lệ (> 0)!', 'rose');
+      return;
+    }
+    if ((st.stars || 0) < cost) {
+      showToast(`${st.name} hiện có ${st.stars || 0} ⭐, không đủ ${cost} ⭐ để trừ!`, 'rose');
+      return;
+    }
+
+    const code = 'QT-' + Math.floor(1000 + Math.random() * 9000);
+    const todayStr = new Date().toLocaleDateString('vi-VN');
+    st.stars = Math.max(0, (st.stars || 0) - cost);
+    if (!Array.isArray(st.starLogs)) st.starLogs = [];
+    st.starLogs.unshift({
+      id: 'dred_' + Date.now(),
+      delta: -cost,
+      reason: `Ba mẹ xác nhận đổi quà: ${rewardName}`,
+      date: todayStr,
+      by: 'Ba Mẹ duyệt'
+    });
+    if (!Array.isArray(st.redeemedRewards)) st.redeemedRewards = [];
+    st.redeemedRewards.unshift({
+      code,
+      name: rewardName,
+      cost,
+      status: 'approved',
+      date: todayStr
+    });
+
+    playSound('star');
+    saveStateToCloud({ studentId: childId });
+    renderAll();
+    renderParentTab();
+    showToast(`Đã xác nhận đổi "${rewardName}" và trừ ${cost}⭐ của ${st.name}!`, 'emerald');
   };
 
   window.applyManualStarChange = () => {
