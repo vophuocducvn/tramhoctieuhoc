@@ -1,7 +1,7 @@
 import { getStudentCompanionVisual } from '../data/curriculum.js';
 import { playSound, speakText } from '../utils/audio.js';
-import { showToast, startRealTimeExamCountdown } from '../utils/helpers.js';
-import { createInitialAppState, initCloudSync, saveStateToCloud } from '../firebase/sync.js';
+import { showToast, startRealTimeExamCountdown, getLocalDateStr } from '../utils/helpers.js';
+import { createInitialAppState, initCloudSync, saveStateToCloud, evaluateDailyStreak, loadLocalBackup } from '../firebase/sync.js';
 import { renderRoadmapTab, stopLectureMedia, registerRoadmapActions } from './tabs/roadmap.js';
 import { renderExamBankTab, registerExamBankActions } from './tabs/exambank.js';
 import {
@@ -19,6 +19,7 @@ import { registerRewardsActions } from './tabs/rewards.js';
 import { registerParentActions } from './parentModal.js';
 
 window.appState = createInitialAppState();
+loadLocalBackup();
 window.playSound = playSound;
 window.speakText = speakText;
 window.showToast = showToast;
@@ -30,27 +31,37 @@ export function getActiveStudent() {
 
 export function markDailyTaskCompleted(taskKey) {
   const st = getActiveStudent();
-  const todayStr = new Date().toISOString().slice(0, 10);
+  evaluateDailyStreak(st);
+  const todayStr = getLocalDateStr();
   if (!st.dailyTasks || st.dailyTasks.date !== todayStr) {
     st.dailyTasks = { date: todayStr, lecture: false, quiz: false, practice: false, bonusAwarded: false };
   }
   st.dailyTasks[taskKey] = true;
 
+  // Duolingo-style: học bất kỳ 1 bài mới/làm bài mỗi ngày -> +1 ngày Streak (1 lần/ngày)
+  if (st.lastStreakDate !== todayStr) {
+    st.streak = (st.streak || 0) + 1;
+    st.lastStreakDate = todayStr;
+    st.lastActiveDate = todayStr;
+    playSound('star');
+    showToast(`🔥 Tuyệt vời! ${st.name} đã học bài hôm nay: Chuỗi Streak tăng lên ${st.streak} ngày!`, 'emerald');
+  }
+
   if (st.dailyTasks.lecture && st.dailyTasks.quiz && st.dailyTasks.practice && !st.dailyTasks.bonusAwarded) {
     st.dailyTasks.bonusAwarded = true;
-    st.streak = (st.streak || 1) + 1;
-    st.stars += 2;
+    st.stars = (st.stars || 0) + 2;
     st.starLogs.unshift({
       id: 'daily_' + Date.now(),
       delta: 2,
-      reason: 'Hoàn thành 3/3 Mục tiêu học tập ngày (+1 Streak & +2⭐)',
+      reason: 'Hoàn thành 3/3 Mục tiêu học tập ngày (+2⭐ thưởng)',
       date: new Date().toLocaleDateString('vi-VN'),
       by: 'Hệ thống'
     });
     playSound('star');
-    showToast(`🔥 Tuyệt vời! ${st.name} đạt 3/3 Mục tiêu ngày: +1 Streak & +2⭐!`, 'emerald');
+    showToast(`🌟 Xuất sắc! ${st.name} đạt 3/3 Mục tiêu ngày: nhận thêm +2⭐!`, 'emerald');
   }
   saveStateToCloud({ studentId: st.id });
+  renderAll();
 }
 
 export function renderAll() {

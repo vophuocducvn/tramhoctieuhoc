@@ -39,6 +39,7 @@ service cloud.firestore {
     //   - streak: number (0..100000)
     //   - freezes: number (0..10000)
     //   - lastActiveDate: string (0..40 chars) | null
+    //   - lastStreakDate: string (0..40 chars) | null
     //   - companionId: string (1..50 chars) | null
     //   - companionLevels: map (max 50 keys)
     //   - dailyTasks: map (max 30 keys) | list (max 50 items)
@@ -48,7 +49,7 @@ service cloud.firestore {
     //   - essays: list (max 300 items)
     //   - starLogs: list (max 500 items)
     //   - piggyBalance: number (0..1000000000)
-    //   - piggyGoal: map (max 20 keys) | number (0..1000000000) | null
+    //   - piggyGoal: string (0..200 chars) | map (max 20 keys) | number (0..1000000000) | null
     //   - piggyLogs: list (max 500 items)
     //   - redeemedRewards: list (max 500 items)
     //   - examHistory: list (max 500 items)
@@ -160,6 +161,7 @@ service cloud.firestore {
         'streak',
         'freezes',
         'lastActiveDate',
+        'lastStreakDate',
         'companionId',
         'companionLevels',
         'dailyTasks',
@@ -187,6 +189,7 @@ service cloud.firestore {
              isValidOptionalNumberRange(data, 'streak', 0, 100000) &&
              isValidOptionalNumberRange(data, 'freezes', 0, 10000) &&
              (!('lastActiveDate' in data) || data.lastActiveDate == null || isValidString(data.lastActiveDate, 0, 40)) &&
+             (!('lastStreakDate' in data) || data.lastStreakDate == null || isValidString(data.lastStreakDate, 0, 40)) &&
              (!('companionId' in data) || data.companionId == null || isValidString(data.companionId, 1, 50)) &&
              isValidOptionalMap(data, 'companionLevels', 50) &&
              (!('dailyTasks' in data) ||
@@ -200,6 +203,7 @@ service cloud.firestore {
              isValidOptionalNumberRange(data, 'piggyBalance', 0, 1000000000) &&
              (!('piggyGoal' in data) ||
                data.piggyGoal == null ||
+               isValidString(data.piggyGoal, 0, 200) ||
                (data.piggyGoal is map && data.piggyGoal.keys().size() <= 20) ||
                isValidNumberRange(data.piggyGoal, 0, 1000000000)) &&
              isValidOptionalList(data, 'piggyLogs', 500) &&

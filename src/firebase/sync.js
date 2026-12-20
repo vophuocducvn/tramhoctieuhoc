@@ -9,7 +9,9 @@ import {
   onSnapshot
 } from 'firebase/firestore';
 import { DEFAULT_REWARDS } from '../data/curriculum.js';
-import { hashPin, showToast } from '../utils/helpers.js';
+import { hashPin, showToast, getLocalDateStr, shiftLocalDateStr } from '../utils/helpers.js';
+
+const LOCAL_BACKUP_KEY = 'tramhoctieuhoc_backup_v2';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDaq20QdunfiT5z3ordSUCj5Q7S-nirNVY",
@@ -40,7 +42,7 @@ try {
 }
 
 export function createDefaultStudent(id, name, age, className, grade, school, companionId) {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalDateStr();
   return {
     id,
     name,
@@ -52,6 +54,7 @@ export function createDefaultStudent(id, name, age, className, grade, school, co
     streak: id === 'thinh' ? 2 : 1,
     freezes: 2,
     lastActiveDate: todayStr,
+    lastStreakDate: '',
     companionId,
     companionLevels: {
       robot: 1,
@@ -136,7 +139,7 @@ export function createInitialAppState() {
 }
 
 export function resetDailyTasksIfNeeded(student) {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getLocalDateStr();
   if (!student.dailyTasks || student.dailyTasks.date !== todayStr) {
     student.dailyTasks = {
       date: todayStr,
@@ -150,31 +153,39 @@ export function resetDailyTasksIfNeeded(student) {
 
 export function evaluateDailyStreak(student) {
   resetDailyTasksIfNeeded(student);
-  const todayStr = new Date().toISOString().slice(0, 10);
-  if (!student.lastActiveDate) {
+  const todayStr = getLocalDateStr();
+  const anchorStr = student.lastStreakDate || student.lastActiveDate;
+  if (!anchorStr) {
     student.lastActiveDate = todayStr;
-    return;
+    return false;
   }
-  if (student.lastActiveDate === todayStr) return;
+  if (anchorStr === todayStr) return false;
 
-  const lastDate = new Date(student.lastActiveDate + 'T00:00:00');
-  const todayDate = new Date(todayStr + 'T00:00:00');
+  const lastDate = new Date(`${anchorStr}T00:00:00`);
+  const todayDate = new Date(`${todayStr}T00:00:00`);
+  if (Number.isNaN(lastDate.getTime())) {
+    student.lastActiveDate = todayStr;
+    return false;
+  }
   const diffDays = Math.round((todayDate - lastDate) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 1) return false; // Hôm qua mới học, hôm nay chưa hết ngày nên giữ nguyên streak
 
-  if (diffDays === 1) {
-    student.lastActiveDate = todayStr;
-  } else if (diffDays > 1) {
-    const missedDays = diffDays - 1;
-    if ((student.freezes || 0) >= missedDays) {
-      student.freezes -= missedDays;
-      student.lastActiveDate = todayStr;
-      setTimeout(() => showToast(`❄️ Đã dùng ${missedDays} thẻ Freeze bảo vệ chuỗi ${student.streak} ngày Streak của ${student.name}!`, 'sky'), 1200);
-    } else {
-      student.freezes = 0;
-      student.streak = 1;
-      student.lastActiveDate = todayStr;
-    }
+  const missedDays = diffDays - 1;
+  const yesterdayStr = shiftLocalDateStr(todayStr, -1);
+  if ((student.freezes || 0) >= missedDays) {
+    student.freezes = (student.freezes || 0) - missedDays;
+    student.lastActiveDate = yesterdayStr;
+    student.lastStreakDate = yesterdayStr;
+    setTimeout(() => showToast(`❄️ Đã dùng ${missedDays} thẻ Freeze bảo vệ chuỗi ${student.streak} ngày Streak của ${student.name}!`, 'sky'), 1200);
+    return true;
   }
+
+  student.freezes = 0;
+  student.streak = 0;
+  student.lastActiveDate = yesterdayStr;
+  student.lastStreakDate = yesterdayStr;
+  setTimeout(() => showToast(`💔 ${student.name} đã nghỉ ${missedDays} ngày và hết thẻ Freeze nên Streak về 0. Học 1 bài hôm nay để bắt đầu lại nhé!`, 'rose'), 1200);
+  return true;
 }
 
 function mergeStudentSafely(studentId, data) {
@@ -212,45 +223,87 @@ function mergeFamilyConfigSafely(data) {
   if (Array.isArray(data.customExams)) window.appState.customExams = data.customExams;
 }
 
+export function saveLocalBackup() {
+  try {
+    const st = window.appState;
+    if (!st) return;
+    const backup = {
+      activeStudentId: st.activeStudentId,
+      parentPinHash: st.parentPinHash || '',
+      voiceRegion: st.voiceRegion,
+      subjectConfig: st.subjectConfig,
+      rewardsCatalog: st.rewardsCatalog,
+      sharedGoal: st.sharedGoal,
+      pendingApprovals: st.pendingApprovals,
+      customExams: st.customExams,
+      profiles: st.profiles
+    };
+    localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(backup));
+  } catch (e) {}
+}
+
+export function loadLocalBackup() {
+  try {
+    const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return;
+    mergeFamilyConfigSafely(parsed);
+    if (parsed.profiles?.thinh) mergeStudentSafely('thinh', parsed.profiles.thinh);
+    if (parsed.profiles?.vy) mergeStudentSafely('vy', parsed.profiles.vy);
+  } catch (e) {}
+}
+
 // Lưu riêng dữ liệu của 1 bé lên subcollection students/{studentId} -> Không bao giờ ghi đè bé kia!
 export async function saveStudentToCloud(studentId) {
+  saveLocalBackup();
   const ref = studentDocRefs[studentId];
   if (!ref || isRemoteUpdating) return;
   try {
     const payload = JSON.parse(JSON.stringify(window.appState.profiles[studentId]));
+    payload.stars = Math.max(0, Number(payload.stars) || 0);
+    payload.streak = Math.max(0, Number(payload.streak) || 0);
+    payload.freezes = Math.max(0, Number(payload.freezes) || 0);
+    payload.piggyBalance = Math.max(0, Number(payload.piggyBalance) || 0);
     // Giới hạn độ dài log để Firestore document luôn nhẹ
     if (Array.isArray(payload.starLogs)) payload.starLogs = payload.starLogs.slice(0, 60);
     if (Array.isArray(payload.examHistory)) payload.examHistory = payload.examHistory.slice(0, 50);
     if (Array.isArray(payload.piggyLogs)) payload.piggyLogs = payload.piggyLogs.slice(0, 60);
     await setDoc(ref, payload, { merge: true });
   } catch (err) {
-    console.warn(`Firestore sync warning (${studentId}):`, err);
+    console.error(`Firestore sync error (${studentId}):`, err);
+    showToast('⚠️ Chưa đồng bộ được lên Cloud (đã lưu tạm trên máy). Hãy kiểm tra mạng hoặc cập nhật Firestore Rules.', 'amber');
   }
 }
 
 // Lưu riêng cấu hình chung của gia đình lên families/gia_dinh_duc_vo
 export async function saveFamilyConfigToCloud() {
+  saveLocalBackup();
   if (!familyDocRef || isRemoteUpdating) return;
   try {
     const st = window.appState;
     const payload = {
-      parentPinHash: st.parentPinHash,
-      voiceRegion: st.voiceRegion,
+      voiceRegion: st.voiceRegion || 'south',
       subjectConfig: st.subjectConfig,
       rewardsCatalog: st.rewardsCatalog,
       sharedGoal: st.sharedGoal,
       pendingApprovals: st.pendingApprovals,
       customExams: st.customExams
     };
+    if (st.parentPinHash && /^[0-9a-fA-F]{64}$/.test(st.parentPinHash)) {
+      payload.parentPinHash = st.parentPinHash;
+    }
     await setDoc(familyDocRef, payload, { merge: true });
   } catch (err) {
-    console.warn('Firestore family config sync warning:', err);
+    console.error('Firestore family config sync error:', err);
+    showToast('⚠️ Chưa lưu được cấu hình lên Cloud (đã lưu tạm trên máy).', 'amber');
   }
 }
 
 // Lưu đồng bộ (chỉ lưu bé đang active hoặc bé được chỉ định + cấu hình chung nếu cần)
 export async function saveStateToCloud(options = {}) {
   const { studentId = window.appState.activeStudentId, includeFamily = false, bothStudents = false } = options;
+  saveLocalBackup();
   if (isRemoteUpdating) return;
   const tasks = [];
   if (bothStudents) {
@@ -299,9 +352,13 @@ export async function updateParentPin(newPin) {
 export async function initCloudSync(onRender) {
   onStateUpdateCallback = onRender;
   const indicator = document.getElementById('syncIndicator');
+  loadLocalBackup();
 
   if (!familyDocRef) {
     if (indicator) indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Offline`;
+    evaluateDailyStreak(window.appState.profiles.thinh);
+    evaluateDailyStreak(window.appState.profiles.vy);
+    saveLocalBackup();
     onRender();
     return;
   }
@@ -346,13 +403,14 @@ export async function initCloudSync(onRender) {
       window.appState.parentPinHash = await hashPin(window.appState.legacyParentPin || '1234');
     }
 
-    evaluateDailyStreak(window.appState.profiles.thinh);
-    evaluateDailyStreak(window.appState.profiles.vy);
+    const thinhStreakChanged = evaluateDailyStreak(window.appState.profiles.thinh);
+    const vyStreakChanged = evaluateDailyStreak(window.appState.profiles.vy);
 
-    // Khởi tạo subcollection nếu lần đầu chạy cấu trúc mới
-    if (!thinhSnap.exists()) await saveStudentToCloud('thinh');
-    if (!vySnap.exists()) await saveStudentToCloud('vy');
+    // Khởi tạo subcollection hoặc lưu thay đổi streak/freeze nếu có
+    if (!thinhSnap.exists() || thinhStreakChanged) await saveStudentToCloud('thinh');
+    if (!vySnap.exists() || vyStreakChanged) await saveStudentToCloud('vy');
     if (!famSnap.exists()) await saveFamilyConfigToCloud();
+    saveLocalBackup();
 
     const markSynced = () => {
       if (!indicator) return;
@@ -365,6 +423,7 @@ export async function initCloudSync(onRender) {
       if (snap.exists()) {
         isRemoteUpdating = true;
         mergeFamilyConfigSafely(snap.data());
+        saveLocalBackup();
         markSynced();
         if (onStateUpdateCallback) onStateUpdateCallback();
         isRemoteUpdating = false;
@@ -377,6 +436,7 @@ export async function initCloudSync(onRender) {
       if (snap.exists()) {
         isRemoteUpdating = true;
         mergeStudentSafely('thinh', snap.data());
+        saveLocalBackup();
         markSynced();
         if (onStateUpdateCallback) onStateUpdateCallback();
         isRemoteUpdating = false;
@@ -387,6 +447,7 @@ export async function initCloudSync(onRender) {
       if (snap.exists()) {
         isRemoteUpdating = true;
         mergeStudentSafely('vy', snap.data());
+        saveLocalBackup();
         markSynced();
         if (onStateUpdateCallback) onStateUpdateCallback();
         isRemoteUpdating = false;
@@ -398,6 +459,9 @@ export async function initCloudSync(onRender) {
   } catch (e) {
     console.warn('Cloud init fallback:', e);
     if (indicator) indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Lưu cục bộ`;
+    evaluateDailyStreak(window.appState.profiles.thinh);
+    evaluateDailyStreak(window.appState.profiles.vy);
+    saveLocalBackup();
     onRender();
   }
 }

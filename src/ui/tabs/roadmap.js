@@ -73,7 +73,7 @@ export function renderRoadmapTab(st, helpers) {
             <div class="${dt.quiz ? 'text-emerald-700 line-through' : 'text-slate-700'}">${dt.quiz ? '✅' : '⬜'} 2. Hoàn thành 1 bài trắc nghiệm</div>
             <div class="${dt.practice ? 'text-emerald-700 line-through' : 'text-slate-700'}">${dt.practice ? '✅' : '⬜'} 3. Nộp 1 nhiệm vụ thực hành</div>
           </div>
-          <p class="text-[11px] font-extrabold text-amber-700">Đạt 3/3 tự động cộng +1 ngày Streak & +2 ⭐ thưởng!</p>
+          <p class="text-[11px] font-extrabold text-amber-700">Học 1 bài mỗi ngày +1 Streak (có ❄️ Freeze bảo vệ) • Đạt 3/3 thưởng +2 ⭐!</p>
         </div>
 
         <div class="lg:col-span-2 notebook-card p-5 bg-gradient-to-r from-sky-50 to-white border-sky-300 flex flex-col justify-between">

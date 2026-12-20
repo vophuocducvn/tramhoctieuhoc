@@ -178,29 +178,33 @@ export function renderParentTab() {
     const vy = window.appState.profiles.vy;
     container.innerHTML = `
       <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
-        <h4 class="text-lg font-black text-slate-800">🐷 Nhập Trực Tiếp / Rút Tiền Tiết Kiệm Cho Con</h4>
+        <div>
+          <h4 class="text-lg font-black text-slate-800">🐷 Điều Chỉnh Thủ Công / Gửi & Rút Tiền Tiết Kiệm Cho Con</h4>
+          <p class="text-xs font-bold text-slate-500 mt-0.5">Số dư hiện tại: <strong>${thinh.name}: ${(thinh.piggyBalance || 0).toLocaleString('vi-VN')}đ</strong> | <strong>${vy.name}: ${(vy.piggyBalance || 0).toLocaleString('vi-VN')}đ</strong></p>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-black text-slate-600 uppercase mb-1">Chọn bé</label>
             <select id="pPiggyChild" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold bg-white">
-              <option value="thinh">${thinh.name} (${thinh.piggyBalance.toLocaleString('vi-VN')}đ)</option>
-              <option value="vy">${vy.name} (${vy.piggyBalance.toLocaleString('vi-VN')}đ)</option>
+              <option value="thinh">${thinh.name} (${(thinh.piggyBalance || 0).toLocaleString('vi-VN')}đ)</option>
+              <option value="vy">${vy.name} (${(vy.piggyBalance || 0).toLocaleString('vi-VN')}đ)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Loại giao dịch</label>
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Loại thao tác</label>
             <select id="pPiggyType" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold bg-white">
               <option value="deposit">➕ Gửi thêm vào sổ</option>
               <option value="withdraw">➖ Rút tiền mua quà mục tiêu</option>
+              <option value="set">⚖️ Điều chỉnh số dư hiện tại thành...</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-black text-slate-600 uppercase mb-1">Số tiền (VNĐ)</label>
-            <input type="number" id="pPiggyAmount" step="1000" placeholder="50000" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-black" />
+            <input type="number" id="pPiggyAmount" min="0" step="1000" placeholder="VD: 250000" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-black" />
           </div>
           <div>
-            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Lý do / Nguồn tiền</label>
-            <input type="text" id="pPiggyNote" placeholder="VD: Thưởng thi cuối kỳ" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold" />
+            <label class="block text-xs font-black text-slate-600 uppercase mb-1">Lý do / Ghi chú</label>
+            <input type="text" id="pPiggyNote" placeholder="VD: Điều chỉnh khớp tiền thực tế" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold" />
           </div>
         </div>
         <button onclick="applyParentPiggyTransaction()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-6 py-3 rounded-xl text-sm">
@@ -483,36 +487,56 @@ export function registerParentActions({ renderAll, playSound }) {
   window.applyParentPiggyTransaction = () => {
     const childId = document.getElementById('pPiggyChild').value;
     const type = document.getElementById('pPiggyType').value;
-    const amount = Number(document.getElementById('pPiggyAmount').value);
-    const note = document.getElementById('pPiggyNote').value.trim() || (type === 'deposit' ? 'Ba mẹ gửi tiết kiệm cho con' : 'Rút tiền mua quà mục tiêu');
+    const rawAmount = document.getElementById('pPiggyAmount').value;
+    const amount = Number(rawAmount);
+    const customNote = document.getElementById('pPiggyNote').value.trim();
 
-    if (!amount || amount <= 0) {
+    if (rawAmount === '' || Number.isNaN(amount) || (type === 'set' ? amount < 0 : amount <= 0)) {
       showToast('Ba mẹ vui lòng nhập số tiền hợp lệ!', 'rose');
       return;
     }
 
     const st = window.appState.profiles[childId];
-    if (type === 'withdraw' && amount > st.piggyBalance) {
+    const currentBal = Number(st.piggyBalance) || 0;
+
+    if (type === 'withdraw' && amount > currentBal) {
       showToast('Số dư Heo Đất hiện tại không đủ để rút khoản này!', 'rose');
       return;
     }
 
-    st.piggyBalance += (type === 'deposit' ? amount : -amount);
-    st.piggyLogs.unshift({
-      id: 'ppig_' + Date.now(),
-      type,
-      amount,
-      source: type === 'deposit' ? 'Ba mẹ nhập trực tiếp' : 'Rút tiền tiết kiệm',
-      note,
-      status: 'approved',
-      date: new Date().toLocaleDateString('vi-VN')
-    });
+    if (type === 'set') {
+      const diff = amount - currentBal;
+      st.piggyBalance = amount;
+      if (!Array.isArray(st.piggyLogs)) st.piggyLogs = [];
+      st.piggyLogs.unshift({
+        id: 'ppig_' + Date.now(),
+        type: diff >= 0 ? 'deposit' : 'withdraw',
+        amount: Math.abs(diff),
+        source: 'Ba mẹ điều chỉnh thủ công',
+        note: customNote || `Điều chỉnh số dư từ ${currentBal.toLocaleString('vi-VN')}đ thành ${amount.toLocaleString('vi-VN')}đ`,
+        status: 'approved',
+        date: new Date().toLocaleDateString('vi-VN')
+      });
+    } else {
+      const note = customNote || (type === 'deposit' ? 'Ba mẹ gửi tiết kiệm cho con' : 'Rút tiền mua quà mục tiêu');
+      st.piggyBalance = currentBal + (type === 'deposit' ? amount : -amount);
+      if (!Array.isArray(st.piggyLogs)) st.piggyLogs = [];
+      st.piggyLogs.unshift({
+        id: 'ppig_' + Date.now(),
+        type,
+        amount,
+        source: type === 'deposit' ? 'Ba mẹ nhập trực tiếp' : 'Rút tiền tiết kiệm',
+        note,
+        status: 'approved',
+        date: new Date().toLocaleDateString('vi-VN')
+      });
+    }
 
     playSound('star');
     saveStateToCloud({ studentId: childId });
     renderAll();
     renderParentTab();
-    showToast(`Đã cập nhật sổ tiết kiệm của ${st.name}!`, 'emerald');
+    showToast(`Đã cập nhật sổ tiết kiệm của ${st.name}: ${st.piggyBalance.toLocaleString('vi-VN')}đ!`, 'emerald');
   };
 
   window.addNewRewardItem = () => {
@@ -538,6 +562,7 @@ export function registerParentActions({ renderAll, playSound }) {
     window.appState.rewardsCatalog[idx].cost = cost;
     saveStateToCloud({ includeFamily: true });
     renderAll();
+    renderParentTab();
     showToast('Đã cập nhật phần quà!', 'emerald');
   };
 
@@ -553,7 +578,8 @@ export function registerParentActions({ renderAll, playSound }) {
     const st = window.appState.profiles[pid];
     st.name = document.getElementById(`profName_${pid}`).value.trim() || st.name;
     st.className = document.getElementById(`profClass_${pid}`).value.trim() || st.className;
-    st.age = Number(document.getElementById(`profAge_${pid}`).value) || st.age;
+    const rawAge = Number(document.getElementById(`profAge_${pid}`).value);
+    st.age = Number.isFinite(rawAge) && rawAge > 0 ? Math.max(4, Math.min(25, Math.round(rawAge))) : (st.age || 10);
     st.school = document.getElementById(`profSchool_${pid}`).value.trim() || st.school;
     st.piggyGoal = document.getElementById(`profGoal_${pid}`).value.trim() || st.piggyGoal;
     saveStateToCloud({ studentId: pid });
@@ -590,14 +616,19 @@ export function registerParentActions({ renderAll, playSound }) {
       return;
     }
 
+    if (!Array.isArray(window.appState.customExams)) window.appState.customExams = [];
     window.appState.customExams.unshift({ id: 'cex_' + Date.now(), title, grade, subject, questions });
     saveStateToCloud({ includeFamily: true });
     renderAll();
+    renderParentTab();
     showToast(`Đã nạp thành công bộ đề "${title}" (${questions.length} câu)!`, 'emerald');
   };
 
   window.saveParentSettings = async () => {
     const subjectsList = ['Toán', 'Tiếng Việt', 'Tiếng Anh', 'Tin học', 'Khoa học', 'Lịch sử & Địa lí', 'Công nghệ'];
+    if (!window.appState.subjectConfig || typeof window.appState.subjectConfig !== 'object') {
+      window.appState.subjectConfig = {};
+    }
     subjectsList.forEach(sub => {
       const cntEl = document.getElementById(`cfgCnt_${sub}`);
       const minEl = document.getElementById(`cfgMin_${sub}`);
@@ -612,6 +643,10 @@ export function registerParentActions({ renderAll, playSound }) {
     if (voiceEl) window.appState.voiceRegion = voiceEl.value;
 
     const newPin = document.getElementById('cfgNewPin').value.trim();
+    if (newPin.length > 0 && newPin.length < 4) {
+      showToast('Mã PIN mới cần từ 4 ký tự trở lên!', 'rose');
+      return;
+    }
     if (newPin.length >= 4) {
       await updateParentPin(newPin);
       document.getElementById('cfgNewPin').value = '';
@@ -620,6 +655,7 @@ export function registerParentActions({ renderAll, playSound }) {
     }
 
     renderAll();
-    showToast('Đã lưu cài đặt hệ thống và đồng bộ lên đám mây!', 'emerald');
+    renderParentTab();
+    showToast('Đã lưu cài đặt hệ thống và đồng bộ!', 'emerald');
   };
 }

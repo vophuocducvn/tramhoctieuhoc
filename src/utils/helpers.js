@@ -106,3 +106,16 @@ export function normalizeAnswerText(val) {
     .replace(/\s*,\s*/g, ',')
     .replace(/(\d)\s+(\d)/g, '$1$2');
 }
+
+export function getLocalDateStr(dateObj = new Date()) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function shiftLocalDateStr(dateStr, deltaDays) {
+  const base = new Date(`${dateStr}T00:00:00`);
+  base.setDate(base.getDate() + deltaDays);
+  return getLocalDateStr(base);
+}
