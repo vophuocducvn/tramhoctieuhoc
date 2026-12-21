@@ -61,7 +61,7 @@ export function renderPracticeTab(st) {
             </div>
             ${q.audioScript ? `
               <button onclick="speakText(${JSON.stringify(q.audioScript).replace(/"/g, '&quot;')}, 'en')" class="btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-black px-3.5 py-2 rounded-xl text-xs shrink-0">
-                🔊 Nghe bài nghe (Audio)
+                🔊 ${practiceSession.subject === 'Tiếng Anh' ? 'Listen (Audio)' : 'Nghe bài nghe (Audio)'}
               </button>
             ` : ''}
           </div>
@@ -269,15 +269,17 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
   } else if (qType === 'fill') {
     const val = typeof userChoice === 'string' ? userChoice : '';
     const displayAns = Array.isArray(q.answer) ? q.answer[0] : q.answer;
+    const isEn = practiceSession.subject === 'Tiếng Anh';
     bodyHtml = `
       <div class="flex flex-wrap items-center gap-3">
-        <input ${isSub ? 'disabled' : ''} type="text" value="${escapeHtml(val)}" oninput="setFillAnswer(${qIdx}, this.value)" placeholder="${q.placeholder || 'Nhập đáp án của con...'}" class="flex-1 min-w-[200px] border-2 ${isSub ? (correctness ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-slate-300 focus:border-sky-500'} rounded-xl px-4 py-3 font-black text-base outline-none" />
+        <input ${isSub ? 'disabled' : ''} type="text" value="${escapeHtml(val)}" oninput="setFillAnswer(${qIdx}, this.value)" placeholder="${q.placeholder || (isEn ? 'Type your answer...' : 'Nhập đáp án của con...')}" class="flex-1 min-w-[200px] border-2 ${isSub ? (correctness ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-slate-300 focus:border-sky-500'} rounded-xl px-4 py-3 font-black text-base outline-none" />
         ${q.unit ? `<span class="font-black text-slate-700 text-base">${q.unit}</span>` : ''}
       </div>
-      ${isSub && !correctness ? `<div class="text-xs font-black text-emerald-700 mt-1">Đáp án chuẩn: ${displayAns} ${q.unit || ''}</div>` : ''}
+      ${isSub && !correctness ? `<div class="text-xs font-black text-emerald-700 mt-1">${isEn ? 'Correct answer:' : 'Đáp án chuẩn:'} ${displayAns} ${q.unit || ''}</div>` : ''}
     `;
   } else if (qType === 'tf') {
     const tfMap = userChoice || {};
+    const isEn = practiceSession.subject === 'Tiếng Anh';
     bodyHtml = `
       <div class="space-y-2">
         ${q.items.map((item, idx) => {
@@ -292,7 +294,8 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
                   if (!isSub && picked === flag) cls = 'bg-sky-600 border-sky-800 text-white';
                   if (isSub && item.answer === flag) cls = 'bg-emerald-600 border-emerald-800 text-white';
                   else if (isSub && picked === flag && picked !== item.answer) cls = 'bg-rose-600 border-rose-800 text-white';
-                  return `<button ${isSub ? 'disabled' : ''} onclick="setTfAnswer(${qIdx}, ${idx}, '${flag}')" class="${cls} px-3.5 py-1.5 rounded-lg border-2 font-black text-xs">${flag === 'Đ' ? 'Đúng (Đ)' : 'Sai (S)'}</button>`;
+                  const lbl = isEn ? (flag === 'Đ' ? 'True' : 'False') : (flag === 'Đ' ? 'Đúng (Đ)' : 'Sai (S)');
+                  return `<button ${isSub ? 'disabled' : ''} onclick="setTfAnswer(${qIdx}, ${idx}, '${flag}')" class="${cls} px-3.5 py-1.5 rounded-lg border-2 font-black text-xs">${lbl}</button>`;
                 }).join('')}
               </div>
             </div>
@@ -302,10 +305,11 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
     `;
   } else if (qType === 'match') {
     const mMap = userChoice || {};
+    const isEn = practiceSession.subject === 'Tiếng Anh';
     bodyHtml = `
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
         <div class="space-y-2">
-          <div class="text-xs font-black text-sky-800 uppercase">Cột A — Chọn cặp nối</div>
+          <div class="text-xs font-black text-sky-800 uppercase">${isEn ? 'Column A — Match' : 'Cột A — Chọn cặp nối'}</div>
           ${q.left.map(l => {
             const picked = mMap[l.id] || '';
             const ok = isSub && picked === q.answerMap[l.id];
@@ -313,7 +317,7 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
               <div class="p-2.5 rounded-xl bg-white border ${isSub ? (ok ? 'border-emerald-500' : 'border-rose-500') : 'border-slate-300'} flex items-center justify-between gap-2">
                 <span class="text-xs sm:text-sm font-bold text-slate-800"><strong>${l.id}.</strong> ${l.text}</span>
                 <select ${isSub ? 'disabled' : ''} onchange="setMatchAnswer(${qIdx}, '${l.id}', this.value)" class="border-2 border-slate-300 rounded-lg px-2 py-1 font-black text-xs bg-white shrink-0">
-                  <option value="">-- Chọn --</option>
+                  <option value="">${isEn ? '-- Select --' : '-- Chọn --'}</option>
                   ${q.right.map(r => `<option value="${r.id}" ${picked === r.id ? 'selected' : ''}>${r.id}</option>`).join('')}
                 </select>
               </div>
@@ -321,7 +325,7 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
           }).join('')}
         </div>
         <div class="space-y-1.5">
-          <div class="text-xs font-black text-indigo-800 uppercase">Cột B — Nội dung</div>
+          <div class="text-xs font-black text-indigo-800 uppercase">${isEn ? 'Column B — Answers' : 'Cột B — Nội dung'}</div>
           ${q.right.map(r => `
             <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs sm:text-sm font-bold text-slate-800">
               <strong class="text-indigo-700">${r.id}.</strong> ${r.text}
@@ -374,7 +378,7 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
           </div>
           ${q.audioScript ? `
             <button onclick="speakText(${JSON.stringify(q.audioScript).replace(/"/g, '&quot;')}, 'en')" class="px-3 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-black text-xs">
-              🔊 Nghe bài nghe
+              🔊 ${practiceSession.subject === 'Tiếng Anh' ? 'Listen (Audio)' : 'Nghe bài nghe'}
             </button>
           ` : ''}
         </div>
@@ -382,7 +386,7 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
 
       <div class="flex items-start justify-between gap-2">
         <div class="font-black text-base sm:text-lg text-slate-800 whitespace-pre-line leading-snug">
-          <span class="inline-block bg-sky-600 text-white text-xs font-black px-2.5 py-1 rounded-lg mr-2">Câu ${qIdx + 1}/${practiceSession.questions.length}</span>
+          <span class="inline-block bg-sky-600 text-white text-xs font-black px-2.5 py-1 rounded-lg mr-2">${practiceSession.subject === 'Tiếng Anh' ? 'Q' : 'Câu'} ${qIdx + 1}/${practiceSession.questions.length}</span>
           ${q.form ? `<span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-extrabold px-2.5 py-0.5 rounded-lg mr-2">${q.form}</span>` : ''}
           ${q.question}
         </div>
