@@ -1,5 +1,22 @@
 // Bộ đề Ôn Tập Học Kì 1 - Môn Tin Học Lớp 5 (2026 - 2027)
 // Nguồn: ÔN_TẬP_HỌC_KÌ_1.pdf (30 câu hỏi: trắc nghiệm, điền từ, đúng/sai, nối cột)
+import it9_1 from '../assets/exams/it5/p2_x32.png';
+import it9_2 from '../assets/exams/it5/p2_x33.png';
+import it9_3 from '../assets/exams/it5/p2_x34.png';
+import it9_4 from '../assets/exams/it5/p2_x35.png';
+import it10_cake from '../assets/exams/it5/p2_x44.png';
+import it14_a from '../assets/exams/it5/p3_x47.png';
+import it14_b from '../assets/exams/it5/p3_x48.png';
+import it14_c from '../assets/exams/it5/p3_x49.png';
+import it14_d from '../assets/exams/it5/p3_x50.png';
+import it16_a from '../assets/exams/it5/p3_x51.png';
+import it16_b from '../assets/exams/it5/p3_x52.png';
+import it16_c from '../assets/exams/it5/p3_x53.png';
+import it16_d from '../assets/exams/it5/p3_x54.png';
+import it20_1 from '../assets/exams/it5/p4_x58.png';
+import it20_2 from '../assets/exams/it5/p4_x59.png';
+import it20_3 from '../assets/exams/it5/p4_x60.png';
+import it20_4 from '../assets/exams/it5/p4_x61.png';
 
 export const IT5_EXAMS = [
   {
@@ -71,11 +88,17 @@ export const IT5_EXAMS = [
       {
         part: 'PHẦN II. TỰ LUẬN & ĐÚNG/SAI / NỐI CỘT', type: 'match', form: 'Câu 9 • Nút lệnh Word',
         question: 'Nối mỗi nút lệnh định dạng kí tự trong Microsoft Word ở cột A với chức năng ở cột B:',
+        images: [
+          { label: '1. Nút 1', src: it9_1 },
+          { label: '2. Nút 2', src: it9_2 },
+          { label: '3. Nút 3', src: it9_3 },
+          { label: '4. Nút 4', src: it9_4 }
+        ],
         left: [
-          { id: '1', text: 'Nút lệnh B' },
-          { id: '2', text: 'Nút lệnh I' },
-          { id: '3', text: 'Nút lệnh U' },
-          { id: '4', text: 'Nút lệnh A (có gạch màu)' }
+          { id: '1', text: 'Nút lệnh 1 (B)' },
+          { id: '2', text: 'Nút lệnh 2 (I)' },
+          { id: '3', text: 'Nút lệnh 3 (U)' },
+          { id: '4', text: 'Nút lệnh 4 (A)' }
         ],
         right: [
           { id: 'a', text: 'Chọn màu chữ' },
@@ -88,6 +111,7 @@ export const IT5_EXAMS = [
       },
       {
         part: 'PHẦN I. TRẮC NGHIỆM', type: 'mcq', form: 'Câu 10 • Paint (Shapes)',
+        image: it10_cake,
         question: 'Trong phần mềm đồ họa Paint, để vẽ một chiếc bánh sinh nhật có dạng hình chữ nhật và một quả bóng bay hình tròn/bầu dục, em sử dụng cặp công cụ vẽ hình (Shapes) nào dưới đây?',
         options: ['Hình bầu dục (Oval) và Hình chữ nhật (Rectangle)', 'Hình ngũ giác và Đường thẳng', 'Đường cong và Bút chì', 'Tẩy và Công cụ viết chữ A'],
         answer: 'Hình bầu dục (Oval) và Hình chữ nhật (Rectangle)',
@@ -117,8 +141,9 @@ export const IT5_EXAMS = [
       {
         part: 'PHẦN I. TRẮC NGHIỆM', type: 'mcq', form: 'Câu 14 • Giao diện Website',
         question: 'Trên website, nút về trang chủ thường có hình gì?',
-        options: ['🏠 Hình ngôi nhà', '📰 Hình tờ báo', '📍 Hình ghim bản đồ', '🌐 Hình quả địa cầu'],
-        answer: '🏠 Hình ngôi nhà',
+        options: ['Hình ngôi nhà', 'Hình tờ báo', 'Hình ghim bản đồ', 'Hình quả địa cầu'],
+        optionImages: [it14_a, it14_b, it14_c, it14_d],
+        answer: 'Hình ngôi nhà',
         explanation: 'Biểu tượng ngôi nhà (Home) dùng để quay về trang chủ.'
       },
       {
@@ -141,9 +166,10 @@ export const IT5_EXAMS = [
       {
         part: 'PHẦN I. TRẮC NGHIỆM', type: 'mcq', form: 'Câu 16 • Word',
         question: 'Lệnh nào sau đây giúp em định dạng màu chữ trong Word?',
-        options: ['Chữ A có thanh màu đỏ bên dưới (Font Color)', 'Cây bút tô màu nền vàng (Highlight)', 'Chữ A viền xanh (Text Effects)', 'Chữ A có cục tẩy (Clear Formatting)'],
-        answer: 'Chữ A có thanh màu đỏ bên dưới (Font Color)',
-        explanation: 'Nút chữ A có gạch màu bên dưới dùng để đổi màu chữ.'
+        options: ['Font Color', 'Highlight', 'Text Effects', 'Clear Formatting'],
+        optionImages: [it16_a, it16_b, it16_c, it16_d],
+        answer: 'Font Color',
+        explanation: 'Nút chữ A có gạch màu bên dưới (Font Color) dùng để đổi màu chữ.'
       },
       {
         part: 'PHẦN II. TỰ LUẬN & ĐÚNG/SAI / NỐI CỘT', type: 'fill', form: 'Câu 17 • Bản quyền thông tin',
@@ -169,11 +195,17 @@ export const IT5_EXAMS = [
       {
         part: 'PHẦN II. TỰ LUẬN & ĐÚNG/SAI / NỐI CỘT', type: 'match', form: 'Câu 20 • Căn lề trong Word',
         question: 'Nối mỗi nút lệnh căn lề đoạn văn bản ở cột A với chức năng tương ứng ở cột B:',
+        images: [
+          { label: '1. Nút 1', src: it20_1 },
+          { label: '2. Nút 2', src: it20_2 },
+          { label: '3. Nút 3', src: it20_3 },
+          { label: '4. Nút 4', src: it20_4 }
+        ],
         left: [
-          { id: '1', text: 'Các dòng thẳng đều bên trái (Align Left)' },
-          { id: '2', text: 'Các dòng nằm chính giữa (Center)' },
-          { id: '3', text: 'Các dòng thẳng đều bên phải (Align Right)' },
-          { id: '4', text: 'Các dòng thẳng đều hai bên (Justify)' }
+          { id: '1', text: 'Nút lệnh 1 (Align Left)' },
+          { id: '2', text: 'Nút lệnh 2 (Align Right)' },
+          { id: '3', text: 'Nút lệnh 3 (Center)' },
+          { id: '4', text: 'Nút lệnh 4 (Justify)' }
         ],
         right: [
           { id: 'a', text: 'Canh lề trái' },
@@ -181,8 +213,8 @@ export const IT5_EXAMS = [
           { id: 'c', text: 'Canh giữa' },
           { id: 'd', text: 'Canh đều' }
         ],
-        answerMap: { '1': 'a', '2': 'c', '3': 'b', '4': 'd' },
-        explanation: '1-a (Canh lề trái), 2-c (Canh giữa), 3-b (Canh lề phải), 4-d (Canh đều).'
+        answerMap: { '1': 'a', '2': 'b', '3': 'c', '4': 'd' },
+        explanation: '1-a (Canh lề trái), 2-b (Canh lề phải), 3-c (Canh giữa), 4-d (Canh đều).'
       },
       {
         part: 'PHẦN I. TRẮC NGHIỆM', type: 'mcq', form: 'Câu 21 • Hợp tác nhóm',

@@ -74,7 +74,7 @@ export function renderPracticeTab(st) {
       blocks.push(`
         <div class="notebook-card p-5 bg-gradient-to-r from-purple-50 to-indigo-50 border-purple-300 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-600 text-white">🗣️ PHẦN NÓI (SPEAKING — LUYỆN CÙNG BA MẸ / GIÁO VIÊN)</span>
+            <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-600 text-white">🗣️ ${practiceSession.subject === 'Tiếng Anh' ? 'SPEAKING SECTION (PRACTICE WITH TEACHER / PARENT)' : 'PHẦN NÓI (SPEAKING — LUYỆN CÙNG BA MẸ / GIÁO VIÊN)'}</span>
           </div>
           <div class="text-xs sm:text-sm font-bold text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(practiceSession.speakingNote)}</div>
         </div>

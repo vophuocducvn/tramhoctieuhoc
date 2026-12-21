@@ -406,10 +406,10 @@ Task 2 – Answer the questions:
     grade: 5,
     minutes: 20,
     description: 'Đề kiểm tra cuối kì I (Hoàng Hà Chi): Nối câu giao tiếp, Đọc hiểu Hoa & Akiko (True/False), Xếp chữ cái & Sắp xếp câu.',
-    speakingNote: `PART III. SPEAKING (2 điểm):
-– Phần 1 (Làm quen): What's your name? What class are you in? Where do you live? What's your address?
-– Phần 2 (Hỏi đáp): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
-– Phần 3 (Nói đoạn ngắn 3–4 câu): my best friend / my free time / my future job / my last school trip.`,
+    speakingNote: `PART III. SPEAKING (2 pts):
+– Part 1 (Getting to know you): What's your name? What class are you in? Where do you live? What's your address?
+– Part 2 (Topic Q&A): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
+– Part 3 (Short talk, 3–4 sentences): my best friend / my free time / my future job / my last school trip.`,
     questions: [
       {
         type: 'match',
@@ -461,10 +461,10 @@ Task 2 – Answer the questions:
     grade: 5,
     minutes: 20,
     description: 'Đề kiểm tra cuối kì I: Nối câu, Điền đoạn văn (flat, building, address, Street), Viết từ theo gợi ý & Sắp xếp câu.',
-    speakingNote: `PART III. SPEAKING (2 điểm):
-– Phần 1 (Làm quen): What's your name? What class are you in? Where do you live? What's your address?
-– Phần 2 (Hỏi đáp): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
-– Phần 3 (Nói đoạn ngắn 3–4 câu): my best friend / my free time / my future job / my last school trip.`,
+    speakingNote: `PART III. SPEAKING (2 pts):
+– Part 1 (Getting to know you): What's your name? What class are you in? Where do you live? What's your address?
+– Part 2 (Topic Q&A): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
+– Part 3 (Short talk, 3–4 sentences): my best friend / my free time / my future job / my last school trip.`,
     questions: [
       {
         type: 'match',
@@ -508,10 +508,10 @@ Task 2 – Answer the questions:
     grade: 5,
     minutes: 20,
     description: 'Đề kiểm tra cuối kì I: Nối câu, Đọc hiểu Nam ở nông thôn (True/False), Điền chữ còn thiếu & Sắp xếp câu.',
-    speakingNote: `PART III. SPEAKING (2 điểm):
-– Phần 1 (Làm quen): What's your name? What class are you in? Where do you live? What's your address?
-– Phần 2 (Hỏi đáp): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
-– Phần 3 (Nói đoạn ngắn 3–4 câu): my best friend / my free time / my future job / my last school trip.`,
+    speakingNote: `PART III. SPEAKING (2 pts):
+– Part 1 (Getting to know you): What's your name? What class are you in? Where do you live? What's your address?
+– Part 2 (Topic Q&A): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
+– Part 3 (Short talk, 3–4 sentences): my best friend / my free time / my future job / my last school trip.`,
     questions: [
       {
         type: 'match',
@@ -563,10 +563,10 @@ Task 2 – Answer the questions:
     grade: 5,
     minutes: 20,
     description: 'Đề kiểm tra cuối kì I: Nối câu, Điền đoạn văn (nationality, Australian, helpful, like), Xếp chữ & Sắp xếp câu.',
-    speakingNote: `PART III. SPEAKING (2 điểm):
-– Phần 1 (Làm quen): What's your name? What class are you in? Where do you live? What's your address?
-– Phần 2 (Hỏi đáp): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
-– Phần 3 (Nói đoạn ngắn 3–4 câu): my best friend / my free time / my future job / my last school trip.`,
+    speakingNote: `PART III. SPEAKING (2 pts):
+– Part 1 (Getting to know you): What's your name? What class are you in? Where do you live? What's your address?
+– Part 2 (Topic Q&A): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
+– Part 3 (Short talk, 3–4 sentences): my best friend / my free time / my future job / my last school trip.`,
     questions: [
       {
         type: 'match',
@@ -610,10 +610,10 @@ Task 2 – Answer the questions:
     grade: 5,
     minutes: 20,
     description: 'Đề kiểm tra cuối kì I: Nối câu, Đọc hiểu ngôi trường 4 tầng (True/False), Điền từ & Sắp xếp câu.',
-    speakingNote: `PART III. SPEAKING (2 điểm):
-– Phần 1 (Làm quen): What's your name? What class are you in? Where do you live? What's your address?
-– Phần 2 (Hỏi đáp): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
-– Phần 3 (Nói đoạn ngắn 3–4 câu): my best friend / my free time / my future job / my last school trip.`,
+    speakingNote: `PART III. SPEAKING (2 pts):
+– Part 1 (Getting to know you): What's your name? What class are you in? Where do you live? What's your address?
+– Part 2 (Topic Q&A): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
+– Part 3 (Short talk, 3–4 sentences): my best friend / my free time / my future job / my last school trip.`,
     questions: [
       {
         type: 'match',
@@ -665,10 +665,10 @@ Task 2 – Answer the questions:
     grade: 5,
     minutes: 20,
     description: 'Đề kiểm tra cuối kì I: Nối câu, Điền đoạn văn (future, writer, because, stories), Điền chữ & Sắp xếp câu.',
-    speakingNote: `PART III. SPEAKING (2 điểm):
-– Phần 1 (Làm quen): What's your name? What class are you in? Where do you live? What's your address?
-– Phần 2 (Hỏi đáp): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
-– Phần 3 (Nói đoạn ngắn 3–4 câu): my best friend / my free time / my future job / my last school trip.`,
+    speakingNote: `PART III. SPEAKING (2 pts):
+– Part 1 (Getting to know you): What's your name? What class are you in? Where do you live? What's your address?
+– Part 2 (Topic Q&A): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
+– Part 3 (Short talk, 3–4 sentences): my best friend / my free time / my future job / my last school trip.`,
     questions: [
       {
         type: 'match',
@@ -712,10 +712,10 @@ Task 2 – Answer the questions:
     grade: 5,
     minutes: 20,
     description: 'Đề kiểm tra cuối kì I: Nối câu, Đọc hiểu chuyến đi Suối Tiên (True/False), Xếp chữ cái & Sắp xếp câu.',
-    speakingNote: `PART III. SPEAKING (2 điểm):
-– Phần 1 (Làm quen): What's your name? What class are you in? Where do you live? What's your address?
-– Phần 2 (Hỏi đáp): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
-– Phần 3 (Nói đoạn ngắn 3–4 câu): my best friend / my free time / my future job / my last school trip.`,
+    speakingNote: `PART III. SPEAKING (2 pts):
+– Part 1 (Getting to know you): What's your name? What class are you in? Where do you live? What's your address?
+– Part 2 (Topic Q&A): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
+– Part 3 (Short talk, 3–4 sentences): my best friend / my free time / my future job / my last school trip.`,
     questions: [
       {
         type: 'match',
@@ -767,10 +767,10 @@ Task 2 – Answer the questions:
     grade: 5,
     minutes: 20,
     description: 'Đề kiểm tra cuối kì I: Nối câu, Điền đoạn văn (library, reading, room, stairs), Viết từ & Sắp xếp câu.',
-    speakingNote: `PART III. SPEAKING (2 điểm):
-– Phần 1 (Làm quen): What's your name? What class are you in? Where do you live? What's your address?
-– Phần 2 (Hỏi đáp): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
-– Phần 3 (Nói đoạn ngắn 3–4 câu): my best friend / my free time / my future job / my last school trip.`,
+    speakingNote: `PART III. SPEAKING (2 pts):
+– Part 1 (Getting to know you): What's your name? What class are you in? Where do you live? What's your address?
+– Part 2 (Topic Q&A): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
+– Part 3 (Short talk, 3–4 sentences): my best friend / my free time / my future job / my last school trip.`,
     questions: [
       {
         type: 'match',
@@ -814,10 +814,10 @@ Task 2 – Answer the questions:
     grade: 5,
     minutes: 20,
     description: 'Đề kiểm tra cuối kì I: Nối câu, Đọc hiểu về bạn Ben (True/False), Điền chữ cái & Sắp xếp câu.',
-    speakingNote: `PART III. SPEAKING (2 điểm):
-– Phần 1 (Làm quen): What's your name? What class are you in? Where do you live? What's your address?
-– Phần 2 (Hỏi đáp): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
-– Phần 3 (Nói đoạn ngắn 3–4 câu): my best friend / my free time / my future job / my last school trip.`,
+    speakingNote: `PART III. SPEAKING (2 pts):
+– Part 1 (Getting to know you): What's your name? What class are you in? Where do you live? What's your address?
+– Part 2 (Topic Q&A): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
+– Part 3 (Short talk, 3–4 sentences): my best friend / my free time / my future job / my last school trip.`,
     questions: [
       {
         type: 'match',
@@ -869,10 +869,10 @@ Task 2 – Answer the questions:
     grade: 5,
     minutes: 20,
     description: 'Đề kiểm tra cuối kì I: Nối câu, Điền đoạn văn Hồ Hoàn Kiếm (by, visited, took, was), Xếp chữ & Sắp xếp câu.',
-    speakingNote: `PART III. SPEAKING (2 điểm):
-– Phần 1 (Làm quen): What's your name? What class are you in? Where do you live? What's your address?
-– Phần 2 (Hỏi đáp): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
-– Phần 3 (Nói đoạn ngắn 3–4 câu): my best friend / my free time / my future job / my last school trip.`,
+    speakingNote: `PART III. SPEAKING (2 pts):
+– Part 1 (Getting to know you): What's your name? What class are you in? Where do you live? What's your address?
+– Part 2 (Topic Q&A): What nationality is your pen friend? What's he/she like? What do you like doing in your free time? What would you like to be in the future? Why? Where's the library/computer room?
+– Part 3 (Short talk, 3–4 sentences): my best friend / my free time / my future job / my last school trip.`,
     questions: [
       {
         type: 'match',
