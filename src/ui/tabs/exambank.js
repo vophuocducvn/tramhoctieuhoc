@@ -1,5 +1,6 @@
 import { MATH5_EXAMS } from '../../data/math5Exams.js';
 import { TV5_EXAMS } from '../../data/tv5Exams.js';
+import { EN5_EXAMS } from '../../data/en5Exams.js';
 import { IT5_EXAMS } from '../../data/it5Exams.js';
 import { OTHER5_EXAMS } from '../../data/other5Exams.js';
 import { generateGrade5ScanExamQuestions, getSubjectQuestions } from '../../data/math5Generator.js';
@@ -8,6 +9,7 @@ import { shuffleArray, escapeAttr, OFFICIAL_EXAM_SCHEDULE } from '../../utils/he
 export const ALL_GRADE5_EXAMS = [
   ...MATH5_EXAMS,
   ...TV5_EXAMS,
+  ...EN5_EXAMS,
   ...IT5_EXAMS,
   ...OTHER5_EXAMS
 ];
@@ -47,7 +49,7 @@ export function renderExamBankTab(st) {
   ];
 
   const customExams = (window.appState.customExams || []).filter(e => e.grade === st.grade);
-  const subjects = ['Tất cả', 'Toán', 'Tiếng Việt', 'Tin học', 'Khoa học', 'Lịch sử & Địa lí', 'Công nghệ'];
+  const subjects = ['Tất cả', 'Toán', 'Tiếng Việt', 'Tiếng Anh', 'Tin học', 'Khoa học', 'Lịch sử & Địa lí', 'Công nghệ'];
   const filteredOfficialExams = selectedExamSubjectFilter === 'Tất cả'
     ? ALL_GRADE5_EXAMS
     : ALL_GRADE5_EXAMS.filter(e => e.subject === selectedExamSubjectFilter);
@@ -56,6 +58,7 @@ export function renderExamBankTab(st) {
     const map = {
       'Toán': 'bg-sky-100 text-sky-800 border-sky-300',
       'Tiếng Việt': 'bg-rose-100 text-rose-800 border-rose-300',
+      'Tiếng Anh': 'bg-indigo-100 text-indigo-800 border-indigo-300',
       'Tin học': 'bg-amber-100 text-amber-800 border-amber-300',
       'Khoa học': 'bg-emerald-100 text-emerald-800 border-emerald-300',
       'Lịch sử & Địa lí': 'bg-purple-100 text-purple-800 border-purple-300',
@@ -138,7 +141,7 @@ export function renderExamBankTab(st) {
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-lg sm:text-xl font-black text-slate-800">📚 Kho Đề Thi Thử Cuối Kì I (${ALL_GRADE5_EXAMS.length} đề)</h3>
-              <p class="text-xs sm:text-sm font-bold text-slate-500">Đầy đủ 6 môn • Chấm điểm tự động & có lời giải chi tiết</p>
+              <p class="text-xs sm:text-sm font-bold text-slate-500">Đầy đủ 7 môn • Chấm điểm tự động & có lời giải chi tiết</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
               ${subjects.map(sub => `
