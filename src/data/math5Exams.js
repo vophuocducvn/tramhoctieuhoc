@@ -1,7 +1,119 @@
 // 10 Đề Kiểm Tra Định Kì Cuối Học Kì I - Môn Toán Lớp 5 (2026 - 2027)
 // Nguồn: 10_ĐỀ_TOÁN_5..pdf (kèm đáp án & hướng dẫn chấm chi tiết)
 
+import mathTri1 from '../assets/exams/math5_2112/image1.jpeg';
+import mathTri2 from '../assets/exams/math5_2112/image2.jpeg';
+
 export const MATH5_EXAMS = [
+  {
+    id: 'math5_2112',
+    title: 'Toán 5 — Đề Ôn Cuối Kì I (Cập nhật 21-12)',
+    subject: 'Toán',
+    grade: 5,
+    minutes: 40,
+    isNew2112: true,
+    description: 'Chuẩn cấu trúc 2 phần (Trắc nghiệm 8 câu có hình ảnh đồ vật tam giác + Tự luận 4 bài: đặt tính, đổi đơn vị, hình thang, tỉ lệ).',
+    questions: [
+      {
+        part: 'PHẦN I. TRẮC NGHIỆM',
+        partNote: '8 câu • Khoanh đáp án đúng / Điền từ / Đúng-Sai',
+        type: 'mcq', form: 'Câu 1 • Hỗn số',
+        question: 'Hỗn số 14 và 3/100 được viết thành số thập phân là:',
+        options: ['14,3', '14,03', '14,003', '1,403'],
+        answer: '14,03',
+        explanation: '14 3/100 = 14 + 0,03 = 14,03.'
+      },
+      {
+        part: 'PHẦN I. TRẮC NGHIỆM',
+        type: 'mcq', form: 'Câu 2 • Làm tròn số',
+        question: 'Làm tròn số 2,8684 đến hàng phần mười được:',
+        options: ['2,9', '2,86', '2,87', '3'],
+        answer: '2,9',
+        explanation: 'Chữ số hàng phần trăm là 6 (>= 5) nên làm tròn lên thành 2,9.'
+      },
+      {
+        part: 'PHẦN I. TRẮC NGHIỆM',
+        type: 'mcq', form: 'Câu 3 • Chia nhẩm',
+        question: 'Kết quả của phép tính 36,5 : 0,1 là:',
+        options: ['3,65', '36,5', '365', '0,365'],
+        answer: '365',
+        explanation: 'Chia cho 0,1 tức là nhân với 10, dịch dấu phẩy sang phải 1 chữ số được 365.'
+      },
+      {
+        part: 'PHẦN I. TRẮC NGHIỆM',
+        type: 'mcq', form: 'Câu 4 • Phân số thập phân',
+        question: 'Trong các phân số 66/60; 29/300; 31/125; 16/1000, phân số thập phân là:',
+        options: ['66/60', '29/300', '31/125', '16/1000'],
+        answer: '16/1000',
+        explanation: 'Phân số thập phân có mẫu số là 10, 100, 1000... nên 16/1000 là phân số thập phân.'
+      },
+      {
+        part: 'PHẦN I. TRẮC NGHIỆM',
+        type: 'fill', form: 'Câu 5 • Nhận dạng hình tam giác',
+        image: [
+          { src: mathTri1, caption: 'Hình 1: Cờ lưu niệm' },
+          { src: mathTri2, caption: 'Hình 2: Thước ê-ke' }
+        ],
+        question: 'Mỗi đồ vật dưới đây có dạng hình tam giác gì? (Viết 2 đáp án cách nhau bởi dấu phẩy, VD: tam giác nhọn, tam giác vuông)',
+        answer: ['tam giác nhọn, tam giác vuông', 'tam giác nhọn,tam giác vuông', 'tam giác cân, tam giác vuông'],
+        placeholder: 'VD: tam giác nhọn, tam giác vuông',
+        explanation: 'Hình 1 (cờ lưu niệm) có 3 góc nhọn → tam giác nhọn. Hình 2 (thước ê-ke) có 1 góc vuông → tam giác vuông.'
+      },
+      {
+        part: 'PHẦN I. TRẮC NGHIỆM',
+        type: 'tf', form: 'Câu 6 • Hình tròn',
+        question: 'Đúng ghi Đ, sai ghi S vào ô trống:',
+        items: [
+          { label: 'a) Trong hình tròn, bán kính gấp đôi đường kính.', answer: 'S' },
+          { label: 'b) Mọi điểm nằm trên đường tròn đều cách tâm một khoảng bằng bán kính.', answer: 'Đ' }
+        ],
+        explanation: 'a) Sai (đường kính gấp đôi bán kính); b) Đúng.'
+      },
+      {
+        part: 'PHẦN I. TRẮC NGHIỆM',
+        type: 'mcq', form: 'Câu 7 • Diện tích tam giác',
+        question: 'Một hình tam giác có đáy 10 cm, chiều cao 5 cm. Diện tích hình tam giác đó là:',
+        options: ['50 cm²', '25 cm²', '30 cm²', '100 cm²'],
+        answer: '25 cm²',
+        explanation: 'S = (10 × 5) : 2 = 25 (cm²).'
+      },
+      {
+        part: 'PHẦN I. TRẮC NGHIỆM',
+        type: 'mcq', form: 'Câu 8 • Toán thực tế',
+        question: 'Trong giờ thực hành làm bánh, Rô-bốt hướng dẫn lấy 1/4 lít nước. Biết 1 lít = 1000 ml, phân số thập phân và lượng nước cần lấy tương ứng là:',
+        options: ['250/1000 và 250 ml', '750/1000 và 750 ml', '25/100 và 25 ml', '75/100 và 75 ml'],
+        answer: '250/1000 và 250 ml',
+        explanation: '1/4 = 250/1000 lít = 250 ml.'
+      },
+      {
+        part: 'PHẦN II. TỰ LUẬN (6,0 điểm)',
+        partNote: '4 câu • Đặt tính & Giải toán',
+        type: 'essay', form: 'Câu 9 • Đặt tính rồi tính',
+        question: 'Đặt tính rồi tính:\na) 25,62 + 3,48\nb) 91 – 44,5\nc) 3,8 × 24\nd) 84 : 1,2',
+        sampleAnswer: 'a) 25,62 + 3,48 = 29,1\nb) 91 – 44,5 = 46,5\nc) 3,8 × 24 = 91,2\nd) 84 : 1,2 = 840 : 12 = 70'
+      },
+      {
+        part: 'PHẦN II. TỰ LUẬN (6,0 điểm)',
+        type: 'fill', form: 'Câu 10 • Đổi đơn vị',
+        question: 'Viết số thích hợp vào chỗ chấm (cách nhau bởi dấu phẩy):\na) 6,2 ha = ……… km²     b) 5 tấn 170 kg = ……… tấn',
+        answer: ['0,062, 5,17', '0,062,5,17', '0,062, 5,170'],
+        placeholder: 'VD: 0,062, 5,17',
+        explanation: 'a) 6,2 ha = 0,062 km² (chia 100); b) 5 tấn 170 kg = 5,17 tấn.'
+      },
+      {
+        part: 'PHẦN II. TỰ LUẬN (6,0 điểm)',
+        type: 'essay', form: 'Câu 11 • Hình thang',
+        question: 'Một thửa ruộng hình thang có đáy lớn dài 120 m, đáy bé bằng 2/3 đáy lớn. Chiều cao bằng trung bình cộng của hai đáy.\na) Tính diện tích thửa ruộng hình thang đó.\nb) Người ta mở rộng thửa ruộng bằng cách kéo dài đáy lớn và đáy bé thêm một đoạn về cùng một phía. Để diện tích tăng thêm 1 250 m² thì tổng độ dài hai đoạn kéo thêm là bao nhiêu mét?',
+        sampleAnswer: 'a) Đáy bé = 120 × 2/3 = 80 (m).\nChiều cao = (120 + 80) : 2 = 100 (m).\nDiện tích thửa ruộng = (120 + 80) × 100 : 2 = 10 000 (m²).\nb) Phần diện tích tăng thêm là hình thang có chiều cao vẫn bằng 100 m.\nTổng độ dài hai đoạn kéo thêm = (1 250 × 2) : 100 = 25 (m).'
+      },
+      {
+        part: 'PHẦN II. TỰ LUẬN (6,0 điểm)',
+        type: 'essay', form: 'Câu 12 • Giải toán',
+        question: 'Cô Hoa mua 1,5 kg cam hết 27 000 đồng. Cô Lan mua 2,5 kg cam cùng loại như thế. Hỏi cô Lan đã mua cam hết bao nhiêu tiền?',
+        sampleAnswer: 'Giá tiền 1 kg cam là: 27 000 : 1,5 = 18 000 (đồng).\nSố tiền cô Lan phải trả là: 18 000 × 2,5 = 45 000 (đồng).\nĐáp số: 45 000 đồng.'
+      }
+    ]
+  },
   {
     id: 'math5_de1',
     title: 'Đề Số 1 — Toán Lớp 5 (Cuối Kì I)',
@@ -11,35 +123,35 @@ export const MATH5_EXAMS = [
     description: 'Phân số, làm tròn số thập phân, diện tích tam giác, chu vi hình tròn, đặt tính & giải toán bồn hoa.',
     questions: [
       {
-        type: 'mcq', form: 'Bài 1.1 • Phân số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.1 • Phân số',
         question: 'Kết quả của phép tính 1/4 + 1/5 là:',
         options: ['9/20', '17/8', '13/5', '15/8'],
         answer: '9/20',
         explanation: '1/4 + 1/5 = 5/20 + 4/20 = 9/20.'
       },
       {
-        type: 'mcq', form: 'Bài 1.2 • Làm tròn số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.2 • Làm tròn số',
         question: 'Làm tròn số thập phân 98,827 đến hàng phần trăm, ta được số:',
         options: ['98,83', '98,82', '98,84', '98,85'],
         answer: '98,83',
         explanation: 'Chữ số hàng phần nghìn là 7 (≥ 5) nên làm tròn lên hàng phần trăm thành 98,83.'
       },
       {
-        type: 'mcq', form: 'Bài 1.3 • So sánh số thập phân',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.3 • So sánh số thập phân',
         question: 'Trong các số thập phân 51,504; 51,54; 51,405; 51,054, số bé nhất là:',
         options: ['51,054', '51,405', '51,54', '51,504'],
         answer: '51,054',
         explanation: 'Phần nguyên đều là 51, hàng phần mười bé nhất là 0 ở số 51,054.'
       },
       {
-        type: 'mcq', form: 'Bài 1.4 • Hình tam giác',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.4 • Hình tam giác',
         question: 'Một miếng bìa hình tam giác có độ dài đáy 9,6 dm, chiều cao 3,5 dm. Diện tích miếng bìa là:',
         options: ['16,8 dm²', '26,2 dm²', '33,6 dm²', '8,4 dm²'],
         answer: '16,8 dm²',
         explanation: 'Diện tích = (9,6 × 3,5) : 2 = 16,8 (dm²).'
       },
       {
-        type: 'mcq', form: 'Bài 1.5 • Chu vi hình tròn',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.5 • Chu vi hình tròn',
         question: 'Chu vi hình tròn có bán kính 2,5 cm là:',
         options: ['15,7 cm', '19,625 cm', '7,85 cm', '31,4 cm'],
         answer: '15,7 cm',
@@ -134,35 +246,35 @@ export const MATH5_EXAMS = [
     description: 'Giá trị chữ số, hình thang, diện tích hình tròn, so sánh đại lượng, giải toán mảnh vườn & ao tròn.',
     questions: [
       {
-        type: 'mcq', form: 'Bài 1.1 • Giá trị chữ số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.1 • Giá trị chữ số',
         question: 'Chữ số 3 trong số thập phân 89,263 có giá trị là:',
         options: ['3/1000', '3/10', '3', '3/100'],
         answer: '3/1000',
         explanation: 'Chữ số 3 đứng ở hàng phần nghìn nên có giá trị 3/1000.'
       },
       {
-        type: 'mcq', form: 'Bài 1.2 • Phân số thập phân',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.2 • Phân số thập phân',
         question: 'Phân số thập phân 67/100 viết dưới dạng số thập phân là:',
         options: ['0,67', '0,067', '67', '6,7'],
         answer: '0,67',
         explanation: '67/100 = 0,67.'
       },
       {
-        type: 'mcq', form: 'Bài 1.3 • Đổi đơn vị',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.3 • Đổi đơn vị',
         question: '9 tấn 37 kg = ....... kg. Số thích hợp điền vào chỗ chấm là:',
         options: ['9 037', '90 037', '9 370', '937'],
         answer: '9 037',
         explanation: '9 tấn = 9 000 kg; 9 000 + 37 = 9 037 kg.'
       },
       {
-        type: 'mcq', form: 'Bài 1.4 • Hình thang',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.4 • Hình thang',
         question: 'Hình thang có đáy lớn 25 m, đáy bé 11 m, chiều cao 12 m. Diện tích hình thang là:',
         options: ['216 m²', '432 m²', '1 650 m²', '96 m²'],
         answer: '216 m²',
         explanation: 'Diện tích = (25 + 11) × 12 : 2 = 36 × 6 = 216 (m²).'
       },
       {
-        type: 'mcq', form: 'Bài 1.5 • Diện tích hình tròn',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.5 • Diện tích hình tròn',
         question: 'Diện tích hình tròn có bán kính 4 m là:',
         options: ['50,24 m²', '200,96 m²', '25,12 m²', '12,56 m²'],
         answer: '50,24 m²',
@@ -249,35 +361,35 @@ export const MATH5_EXAMS = [
     description: 'Làm tròn số, cộng phân số, tìm thành phần chưa biết, chu vi/diện tích hình tròn, cắt bìa hình vuông.',
     questions: [
       {
-        type: 'mcq', form: 'Bài 1.1 • Làm tròn số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.1 • Làm tròn số',
         question: 'Làm tròn số thập phân 56,475 đến hàng phần mười, ta được số:',
         options: ['56,5', '56,4', '56,6', '56,7'],
         answer: '56,5',
         explanation: 'Chữ số hàng phần trăm là 7 (≥ 5) nên làm tròn lên thành 56,5.'
       },
       {
-        type: 'mcq', form: 'Bài 1.2 • Cộng phân số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.2 • Cộng phân số',
         question: 'Kết quả của phép tính 3/8 + 1/6 là:',
         options: ['13/24', '1', '13/15', '3/8'],
         answer: '13/24',
         explanation: '3/8 + 1/6 = 9/24 + 4/24 = 13/24.'
       },
       {
-        type: 'mcq', form: 'Bài 1.3 • Tìm thành phần chưa biết',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.3 • Tìm thành phần chưa biết',
         question: '? × 2,5 = 22,5. Số thích hợp thay cho ? là:',
         options: ['9', '25', '20', '56,25'],
         answer: '9',
         explanation: '22,5 : 2,5 = 9.'
       },
       {
-        type: 'mcq', form: 'Bài 1.4 • Chu vi hình tròn',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.4 • Chu vi hình tròn',
         question: 'Chu vi hình tròn có bán kính 3,7 cm là:',
         options: ['23,236 cm', '42,9866 cm', '11,618 cm', '46,472 cm'],
         answer: '23,236 cm',
         explanation: 'C = 3,7 × 2 × 3,14 = 23,236 (cm).'
       },
       {
-        type: 'mcq', form: 'Bài 1.5 • Hình tam giác',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.5 • Hình tam giác',
         question: 'Một miếng bìa hình tam giác có độ dài đáy 8,8 dm, chiều cao 8,5 dm. Diện tích miếng bìa là:',
         options: ['37,4 dm²', '34,6 dm²', '74,8 dm²', '18,7 dm²'],
         answer: '37,4 dm²',
@@ -370,35 +482,35 @@ export const MATH5_EXAMS = [
     description: 'So sánh số thập phân, đổi đơn vị diện tích, hình tròn, hình thang, giải toán bánh xe đạp.',
     questions: [
       {
-        type: 'mcq', form: 'Bài 1.1 • So sánh',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.1 • So sánh',
         question: 'Trong các số thập phân 21,66; 21,606; 21,616; 21,066, số lớn nhất là:',
         options: ['21,66', '21,066', '21,606', '21,616'],
         answer: '21,66',
         explanation: 'Hàng phần mười là 6, hàng phần trăm của 21,66 là 6 (lớn hơn 0 và 1).'
       },
       {
-        type: 'mcq', form: 'Bài 1.2 • Đổi đơn vị',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.2 • Đổi đơn vị',
         question: '6 m² 7 dm² = ....... m². Số thích hợp điền vào chỗ chấm là:',
         options: ['6,07', '67', '6,007', '6,7'],
         answer: '6,07',
         explanation: '1 m² = 100 dm² nên 7 dm² = 0,07 m². Vậy 6 m² 7 dm² = 6,07 m².'
       },
       {
-        type: 'mcq', form: 'Bài 1.3 • Giá trị chữ số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.3 • Giá trị chữ số',
         question: 'Chữ số 4 trong số thập phân 89,641 có giá trị là:',
         options: ['4/100', '4/1000', '4/10', '4'],
         answer: '4/100',
         explanation: 'Chữ số 4 ở hàng phần trăm nên có giá trị 4/100.'
       },
       {
-        type: 'mcq', form: 'Bài 1.4 • Diện tích hình tròn',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.4 • Diện tích hình tròn',
         question: 'Diện tích hình tròn có bán kính 6 m là:',
         options: ['113,04 m²', '37,68 m²', '452,16 m²', '18,84 m²'],
         answer: '113,04 m²',
         explanation: 'S = 6 × 6 × 3,14 = 113,04 (m²).'
       },
       {
-        type: 'mcq', form: 'Bài 1.5 • Hình thang',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.5 • Hình thang',
         question: 'Hình thang có đáy lớn 22 m, đáy bé 19 m, chiều cao 7,5 m. Diện tích hình thang là:',
         options: ['153,75 m²', '307,5 m²', '1 567,5 m²', '97 m²'],
         answer: '153,75 m²',
@@ -471,35 +583,35 @@ export const MATH5_EXAMS = [
     description: 'Phân số thập phân, làm tròn, trừ phân số, tam giác, hình tròn, bài toán thu hoạch thóc trên ruộng hình thang.',
     questions: [
       {
-        type: 'mcq', form: 'Bài 1.1 • Phân số thập phân',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.1 • Phân số thập phân',
         question: 'Phân số thập phân 45/1000 viết dưới dạng số thập phân là:',
         options: ['0,045', '0,45', '4,5', '0,0045'],
         answer: '0,045',
         explanation: '45/1000 = 0,045.'
       },
       {
-        type: 'mcq', form: 'Bài 1.2 • Làm tròn số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.2 • Làm tròn số',
         question: 'Làm tròn số thập phân 18,701 đến hàng đơn vị, ta được số:',
         options: ['19', '18', '20', '21'],
         answer: '19',
         explanation: 'Chữ số hàng phần mười là 7 (≥ 5) nên làm tròn lên thành 19.'
       },
       {
-        type: 'mcq', form: 'Bài 1.3 • Trừ phân số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.3 • Trừ phân số',
         question: 'Kết quả của phép tính 9/10 − 2/4 là:',
         options: ['2/5', '5/2', '26/15', '28/15'],
         answer: '2/5',
         explanation: '9/10 − 1/2 = 9/10 − 5/10 = 4/10 = 2/5.'
       },
       {
-        type: 'mcq', form: 'Bài 1.4 • Hình tam giác',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.4 • Hình tam giác',
         question: 'Một miếng bìa hình tam giác có độ dài đáy 8,3 dm, chiều cao 6 dm. Diện tích miếng bìa là:',
         options: ['24,9 dm²', '49,8 dm²', '28,6 dm²', '12,45 dm²'],
         answer: '24,9 dm²',
         explanation: 'S = 8,3 × 6 : 2 = 24,9 (dm²).'
       },
       {
-        type: 'mcq', form: 'Bài 1.5 • Hình tròn',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.5 • Hình tròn',
         question: 'Diện tích hình tròn có bán kính 5 m là:',
         options: ['78,5 m²', '31,4 m²', '314 m²', '15,7 m²'],
         answer: '78,5 m²',
@@ -592,35 +704,35 @@ export const MATH5_EXAMS = [
     description: 'Nhân phân số, tìm thành phần chưa biết, hình thang, bài toán ô tô tiêu thụ xăng.',
     questions: [
       {
-        type: 'mcq', form: 'Bài 1.1 • Nhân phân số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.1 • Nhân phân số',
         question: 'Kết quả của phép tính 3/4 × 3/5 là:',
         options: ['9/20', '3/4', '1/3', '1/2'],
         answer: '9/20',
         explanation: '(3 × 3) / (4 × 5) = 9/20.'
       },
       {
-        type: 'mcq', form: 'Bài 1.2 • Giá trị chữ số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.2 • Giá trị chữ số',
         question: 'Chữ số 4 trong số thập phân 89,324 có giá trị là:',
         options: ['4/1000', '4', '4/10', '4/100'],
         answer: '4/1000',
         explanation: 'Chữ số 4 đứng ở hàng phần nghìn.'
       },
       {
-        type: 'mcq', form: 'Bài 1.3 • Tìm thành phần chưa biết',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.3 • Tìm thành phần chưa biết',
         question: '? × 2,5 = 17,5. Số thích hợp thay cho ? là:',
         options: ['7', '20', '43,75', '15'],
         answer: '7',
         explanation: '17,5 : 2,5 = 7.'
       },
       {
-        type: 'mcq', form: 'Bài 1.4 • Hình thang',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.4 • Hình thang',
         question: 'Hình thang có đáy lớn 15 m, đáy bé 8 m, chiều cao 8,5 m. Diện tích hình thang là:',
         options: ['97,75 m²', '63 m²', '195,5 m²', '510 m²'],
         answer: '97,75 m²',
         explanation: 'S = (15 + 8) × 8,5 : 2 = 23 × 8,5 : 2 = 97,75 (m²).'
       },
       {
-        type: 'mcq', form: 'Bài 1.5 • Chu vi hình tròn',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.5 • Chu vi hình tròn',
         question: 'Chu vi hình tròn có bán kính 1,6 cm là:',
         options: ['10,048 cm', '8,0384 cm', '20,096 cm', '5,024 cm'],
         answer: '10,048 cm',
@@ -693,35 +805,35 @@ export const MATH5_EXAMS = [
     description: 'Đổi đơn vị đo, làm tròn số, chu vi bánh xe, bài toán mảnh vườn hình chữ nhật đào giếng tròn.',
     questions: [
       {
-        type: 'mcq', form: 'Bài 1.1 • Đổi đơn vị',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.1 • Đổi đơn vị',
         question: '2 km 75 m = ....... km. Số thích hợp điền vào chỗ chấm là:',
         options: ['2,075', '2 075', '2,75', '9,5'],
         answer: '2,075',
         explanation: '75 m = 0,075 km nên 2 km 75 m = 2,075 km.'
       },
       {
-        type: 'mcq', form: 'Bài 1.2 • So sánh',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.2 • So sánh',
         question: 'Trong các số thập phân 22,052; 22,502; 22,205; 22,52, số lớn nhất là:',
         options: ['22,52', '22,502', '22,205', '22,052'],
         answer: '22,52',
         explanation: '22,52 = 22,520 > 22,502 > 22,205 > 22,052.'
       },
       {
-        type: 'mcq', form: 'Bài 1.3 • Làm tròn số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.3 • Làm tròn số',
         question: 'Làm tròn số thập phân 29,474 đến hàng đơn vị, ta được số:',
         options: ['29', '30', '28', '31'],
         answer: '29',
         explanation: 'Chữ số hàng phần mười là 4 (< 5) nên giữ nguyên phần nguyên là 29.'
       },
       {
-        type: 'mcq', form: 'Bài 1.4 • Chu vi hình tròn',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.4 • Chu vi hình tròn',
         question: 'Chu vi hình tròn có bán kính 2,9 cm là:',
         options: ['18,212 cm', '36,424 cm', '9,106 cm', '26,4074 cm'],
         answer: '18,212 cm',
         explanation: 'C = 2,9 × 2 × 3,14 = 18,212 (cm).'
       },
       {
-        type: 'mcq', form: 'Bài 1.5 • Hình thang',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.5 • Hình thang',
         question: 'Hình thang có đáy lớn 18 m, đáy bé 14 m, chiều cao 8,5 m. Diện tích hình thang là:',
         options: ['136 m²', '1 071 m²', '81 m²', '272 m²'],
         answer: '136 m²',
@@ -814,35 +926,35 @@ export const MATH5_EXAMS = [
     description: 'Tìm thành phần chưa biết, phân số thập phân, tính chiều cao hình thang, giải toán trồng rau trên mảnh đất tam giác.',
     questions: [
       {
-        type: 'mcq', form: 'Bài 1.1 • Tìm thành phần chưa biết',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.1 • Tìm thành phần chưa biết',
         question: '? × 0,8 = 4,8. Số thích hợp thay cho ? là:',
         options: ['6', '3,84', '5,6', '4'],
         answer: '6',
         explanation: '4,8 : 0,8 = 6.'
       },
       {
-        type: 'mcq', form: 'Bài 1.2 • Phân số thập phân',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.2 • Phân số thập phân',
         question: 'Phân số thập phân 98/10 viết dưới dạng số thập phân là:',
         options: ['9,8', '0,98', '980', '98'],
         answer: '9,8',
         explanation: '98/10 = 9,8.'
       },
       {
-        type: 'mcq', form: 'Bài 1.3 • Cộng phân số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.3 • Cộng phân số',
         question: 'Kết quả của phép tính 3/5 + 1/6 là:',
         options: ['23/30', '2/3', '9/4', '1/6'],
         answer: '23/30',
         explanation: '3/5 + 1/6 = 18/30 + 5/30 = 23/30.'
       },
       {
-        type: 'mcq', form: 'Bài 1.4 • Diện tích hình tròn',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.4 • Diện tích hình tròn',
         question: 'Diện tích hình tròn có bán kính 2,5 m là:',
         options: ['19,625 m²', '78,5 m²', '15,7 m²', '7,85 m²'],
         answer: '19,625 m²',
         explanation: 'S = 2,5 × 2,5 × 3,14 = 19,625 (m²).'
       },
       {
-        type: 'mcq', form: 'Bài 1.5 • Hình tam giác',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.5 • Hình tam giác',
         question: 'Một miếng bìa hình tam giác có độ dài đáy 5,1 dm, chiều cao 6,5 dm. Diện tích miếng bìa là:',
         options: ['16,575 dm²', '23,2 dm²', '33,15 dm²', '8,2875 dm²'],
         answer: '16,575 dm²',
@@ -916,35 +1028,35 @@ export const MATH5_EXAMS = [
     description: 'Làm tròn số, viết số thập phân, đổi đơn vị, tính thuận tiện 1,01 × 125 × 8, giải toán phân số diện tích.',
     questions: [
       {
-        type: 'mcq', form: 'Bài 1.1 • Làm tròn số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.1 • Làm tròn số',
         question: 'Làm tròn số thập phân 65,267 đến hàng đơn vị, ta được số:',
         options: ['65', '64', '67', '66'],
         answer: '65',
         explanation: 'Chữ số hàng phần mười là 2 (< 5) nên giữ nguyên 65.'
       },
       {
-        type: 'mcq', form: 'Bài 1.2 • Giá trị chữ số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.2 • Giá trị chữ số',
         question: 'Chữ số 9 trong số thập phân 18,694 có giá trị là:',
         options: ['9/100', '9', '9/10', '9/1000'],
         answer: '9/100',
         explanation: 'Chữ số 9 đứng ở hàng phần trăm.'
       },
       {
-        type: 'mcq', form: 'Bài 1.3 • Đổi đơn vị',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.3 • Đổi đơn vị',
         question: '5,2 ha = ....... m². Số thích hợp điền vào chỗ chấm là:',
         options: ['52 000', '5 200', '520 000', '520'],
         answer: '52 000',
         explanation: '5,2 × 10 000 = 52 000 m².'
       },
       {
-        type: 'mcq', form: 'Bài 1.4 • Hình tam giác',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.4 • Hình tam giác',
         question: 'Một miếng bìa hình tam giác có độ dài đáy 8,9 dm, chiều cao 9,5 dm. Diện tích miếng bìa là:',
         options: ['42,275 dm²', '36,8 dm²', '84,55 dm²', '21,1375 dm²'],
         answer: '42,275 dm²',
         explanation: 'S = 8,9 × 9,5 : 2 = 42,275 (dm²).'
       },
       {
-        type: 'mcq', form: 'Bài 1.5 • Chu vi hình tròn',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.5 • Chu vi hình tròn',
         question: 'Chu vi hình tròn có bán kính 1,5 cm là:',
         options: ['9,42 cm', '18,84 cm', '7,065 cm', '4,71 cm'],
         answer: '9,42 cm',
@@ -1036,35 +1148,35 @@ export const MATH5_EXAMS = [
     description: 'Nhân phân số, so sánh, tìm chiều cao tam giác, giải toán tổng - hiệu hình thang.',
     questions: [
       {
-        type: 'mcq', form: 'Bài 1.1 • Nhân phân số',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.1 • Nhân phân số',
         question: 'Kết quả của phép tính 2/5 × 4/6 là:',
         options: ['4/15', '28/15', '15/2', '25/8'],
         answer: '4/15',
         explanation: '2/5 × 4/6 = 8/30 = 4/15.'
       },
       {
-        type: 'mcq', form: 'Bài 1.2 • So sánh',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.2 • So sánh',
         question: 'Trong các số thập phân 63,019; 63,109; 63,901; 63,19, số bé nhất là:',
         options: ['63,019', '63,19', '63,109', '63,901'],
         answer: '63,019',
         explanation: 'Hàng phần mười bé nhất là 0 ở số 63,019.'
       },
       {
-        type: 'mcq', form: 'Bài 1.3 • Phân số thập phân',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.3 • Phân số thập phân',
         question: 'Phân số thập phân 35/100 viết dưới dạng số thập phân là:',
         options: ['0,35', '3,5', '35', '0,035'],
         answer: '0,35',
         explanation: '35/100 = 0,35.'
       },
       {
-        type: 'mcq', form: 'Bài 1.4 • Hình thang',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.4 • Hình thang',
         question: 'Hình thang có đáy lớn 25 m, đáy bé 21 m, chiều cao 6,5 m. Diện tích hình thang là:',
         options: ['149,5 m²', '299 m²', '1 706,25 m²', '105 m²'],
         answer: '149,5 m²',
         explanation: 'S = (25 + 21) × 6,5 : 2 = 46 × 6,5 : 2 = 149,5 (m²).'
       },
       {
-        type: 'mcq', form: 'Bài 1.5 • Diện tích hình tròn',
+        type: 'mcq', part: 'PHẦN I. TRẮC NGHIỆM', form: 'Bài 1.5 • Diện tích hình tròn',
         question: 'Diện tích hình tròn có bán kính 4 m là:',
         options: ['50,24 m²', '200,96 m²', '25,12 m²', '12,56 m²'],
         answer: '50,24 m²',

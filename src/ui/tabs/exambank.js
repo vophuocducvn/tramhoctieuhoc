@@ -141,7 +141,7 @@ export function renderExamBankTab(st) {
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-lg sm:text-xl font-black text-slate-800">📚 Kho Đề Thi Thử Cuối Kì I (${ALL_GRADE5_EXAMS.length} đề)</h3>
-              <p class="text-xs sm:text-sm font-bold text-slate-500">Đầy đủ 7 môn • Chấm điểm tự động & có lời giải chi tiết</p>
+              <p class="text-xs sm:text-sm font-bold text-slate-500">Đầy đủ 7 môn • Chia theo PART/Phần chuẩn đề thi thật • <span class="text-rose-600 font-black">🆕 Mới cập nhật 21-12</span></p>
             </div>
             <div class="flex flex-wrap gap-1.5">
               ${subjects.map(sub => `
@@ -156,10 +156,13 @@ export function renderExamBankTab(st) {
             ${filteredOfficialExams.map(ex => {
               const historyMatch = (st.examHistory || []).find(h => h.examId === ex.id);
               return `
-                <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-white flex flex-col justify-between gap-3 transition-all">
+                <div class="p-4 rounded-2xl border-2 ${ex.isNew2112 ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200 bg-slate-50/70'} hover:bg-white flex flex-col justify-between gap-3 transition-all">
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black border ${subjectBadgeColor(ex.subject)}">${ex.subject}</span>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black border ${subjectBadgeColor(ex.subject)}">${ex.subject}</span>
+                        ${ex.isNew2112 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white">🆕 Mới 21-12</span>` : ''}
+                      </div>
                       <span class="text-[11px] font-extrabold text-slate-500">⏱️ ${ex.minutes}' • ${ex.questions.length} câu</span>
                     </div>
                     <h4 class="font-black text-sm sm:text-base text-slate-800">${ex.title}</h4>
@@ -264,7 +267,8 @@ export function registerExamBankActions({ launchTimedQuiz, renderAll, setPractic
     launchTimedQuiz(ex.subject, ex.title, ex.questions, ex.minutes, 3, false, {
       examId: ex.id,
       passageTitle: ex.passageTitle || '',
-      passage: ex.passage || ''
+      passage: ex.passage || '',
+      speakingNote: ex.speakingNote || null
     });
     setPracticeRetryConfig({ type: 'officialExam', examId: ex.id });
   };

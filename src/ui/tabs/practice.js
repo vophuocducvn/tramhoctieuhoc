@@ -36,10 +36,57 @@ export function renderPracticeTab(st) {
   const curIdx = practiceSession.currentIdx || 0;
   const viewMode = practiceSession.submitted ? 'all' : (practiceSession.viewMode || 'single');
 
+  const renderStructuredExamBody = () => {
+    let lastPart = '';
+    let lastTask = '';
+    const blocks = [];
+    practiceSession.questions.forEach((q, qIdx) => {
+      if (q.part && q.part !== lastPart) {
+        lastPart = q.part;
+        lastTask = '';
+        blocks.push(`
+          <div class="mt-4 first:mt-0 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-700 to-sky-700 text-white shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <span class="font-black text-sm sm:text-base tracking-wide uppercase">📋 ${escapeHtml(q.part)}</span>
+            ${q.partNote ? `<span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-lg">${escapeHtml(q.partNote)}</span>` : ''}
+          </div>
+        `);
+      }
+      if (q.taskTitle && q.taskTitle !== lastTask) {
+        lastTask = q.taskTitle;
+        blocks.push(`
+          <div class="px-4 py-2.5 rounded-xl bg-sky-50 border-2 border-sky-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-black text-sm text-sky-900">${escapeHtml(q.taskTitle)}</div>
+              ${q.taskInstruction ? `<div class="text-xs font-bold text-slate-600 mt-0.5">${escapeHtml(q.taskInstruction)}</div>` : ''}
+            </div>
+            ${q.audioScript ? `
+              <button onclick="speakText(${JSON.stringify(q.audioScript).replace(/"/g, '&quot;')}, 'en')" class="btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-black px-3.5 py-2 rounded-xl text-xs shrink-0">
+                🔊 Nghe bài nghe (Audio)
+              </button>
+            ` : ''}
+          </div>
+        `);
+      }
+      blocks.push(renderQuestionCard(q, qIdx, viewMode));
+    });
+
+    if (practiceSession.speakingNote) {
+      blocks.push(`
+        <div class="notebook-card p-5 bg-gradient-to-r from-purple-50 to-indigo-50 border-purple-300 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-600 text-white">🗣️ PHẦN NÓI (SPEAKING — LUYỆN CÙNG BA MẸ / GIÁO VIÊN)</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(practiceSession.speakingNote)}</div>
+        </div>
+      `);
+    }
+    return blocks.join('');
+  };
+
   const questionAreaHtml = viewMode === 'single'
     ? `
       <div class="space-y-4">
-        ${renderQuestionCard(practiceSession.questions[curIdx], curIdx)}
+        ${renderQuestionCard(practiceSession.questions[curIdx], curIdx, viewMode)}
 
         <!-- Step-by-step Navigation Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -61,7 +108,7 @@ export function renderPracticeTab(st) {
     `
     : `
       <div class="space-y-4">
-        ${practiceSession.questions.map((q, qIdx) => renderQuestionCard(q, qIdx)).join('')}
+        ${renderStructuredExamBody()}
         ${!practiceSession.submitted ? `
           <div class="text-center pt-2">
             <button onclick="submitPracticeQuiz(false)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-black px-8 py-4 rounded-2xl text-lg">
@@ -186,7 +233,7 @@ function isQuestionCorrect(q, userChoice) {
   return null;
 }
 
-function renderQuestionCard(q, qIdx) {
+function renderQuestionCard(q, qIdx, viewMode = 'single') {
   const qType = q.type || 'mcq';
   const userChoice = practiceSession.answers[qIdx];
   const isSub = practiceSession.submitted;
@@ -195,10 +242,12 @@ function renderQuestionCard(q, qIdx) {
   let bodyHtml = '';
 
   if (qType === 'mcq') {
+    const hasOptImages = Array.isArray(q.optionImages) && q.optionImages.length > 0;
     bodyHtml = `
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 ${hasOptImages ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3">
         ${q.options.map((opt, oIdx) => {
           const letter = ['A', 'B', 'C', 'D'][oIdx] || String(oIdx + 1);
+          const optImg = hasOptImages ? q.optionImages[oIdx] : null;
           let btnStyle = 'bg-slate-50 border-slate-300 text-slate-800 hover:bg-sky-50';
           if (!isSub) {
             if (userChoice === opt) btnStyle = 'bg-sky-600 border-sky-800 text-white shadow';
@@ -208,8 +257,9 @@ function renderQuestionCard(q, qIdx) {
             else btnStyle = 'bg-slate-50 border-slate-200 text-slate-400';
           }
           return `
-            <button ${isSub ? 'disabled' : ''} onclick="selectQuizOption(${qIdx}, '${escapeAttr(opt)}')" class="p-4 rounded-2xl border-2 text-left font-extrabold text-sm sm:text-base transition-all flex items-center gap-3 ${btnStyle}">
+            <button ${isSub ? 'disabled' : ''} onclick="selectQuizOption(${qIdx}, '${escapeAttr(opt)}')" class="p-3.5 rounded-2xl border-2 text-left font-extrabold text-sm sm:text-base transition-all flex ${optImg ? 'flex-col items-center text-center gap-2' : 'items-center gap-3'} ${btnStyle}">
               <span class="w-9 h-9 rounded-xl bg-black/10 flex items-center justify-center font-black shrink-0">${letter}</span>
+              ${optImg ? `<img src="${optImg}" alt="${escapeAttr(opt)}" class="w-28 h-24 object-contain rounded-xl bg-white p-1 border border-slate-200" />` : ''}
               <span>${opt}</span>
             </button>
           `;
@@ -287,8 +337,49 @@ function renderQuestionCard(q, qIdx) {
     `;
   }
 
+  const mediaHtml = `
+    ${q.image ? `
+      <div class="flex flex-wrap justify-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+        ${(Array.isArray(q.image) ? q.image : [q.image]).map((im, idx) => {
+          const src = typeof im === 'string' ? im : im.src;
+          const cap = typeof im === 'string' ? '' : (im.caption || '');
+          return `
+            <div class="flex flex-col items-center gap-1">
+              <img src="${src}" alt="${escapeAttr(cap || `Hình minh họa ${idx + 1}`)}" class="max-h-44 rounded-xl bg-white p-1.5 border border-slate-200 object-contain" />
+              ${cap ? `<span class="text-xs font-black text-slate-600">${escapeHtml(cap)}</span>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : ''}
+    ${Array.isArray(q.images) && q.images.length > 0 ? `
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+        ${q.images.map(im => `
+          <div class="p-2 rounded-xl bg-white border border-slate-200 flex flex-col items-center gap-1.5 text-center">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-black text-xs">${escapeHtml(im.label)}</span>
+            <img src="${im.src}" alt="${escapeAttr(im.label)}" class="h-24 w-full object-contain" />
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+  `;
+
   return `
     <div class="notebook-card p-5 sm:p-6 space-y-4">
+      ${viewMode === 'single' && (q.part || q.taskTitle) ? `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${q.part ? `<span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-black">${escapeHtml(q.part)}</span>` : ''}
+            ${q.taskTitle ? `<span class="px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-900 text-xs font-black">${escapeHtml(q.taskTitle)}</span>` : ''}
+          </div>
+          ${q.audioScript ? `
+            <button onclick="speakText(${JSON.stringify(q.audioScript).replace(/"/g, '&quot;')}, 'en')" class="px-3 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-black text-xs">
+              🔊 Nghe bài nghe
+            </button>
+          ` : ''}
+        </div>
+      ` : ''}
+
       <div class="flex items-start justify-between gap-2">
         <div class="font-black text-base sm:text-lg text-slate-800 whitespace-pre-line leading-snug">
           <span class="inline-block bg-sky-600 text-white text-xs font-black px-2.5 py-1 rounded-lg mr-2">Câu ${qIdx + 1}/${practiceSession.questions.length}</span>
@@ -297,6 +388,8 @@ function renderQuestionCard(q, qIdx) {
         </div>
         <button onclick="speakText(${JSON.stringify(q.question).replace(/"/g, '&quot;')}, '${practiceSession.subject === 'Tiếng Anh' ? 'en' : 'vi'}')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-lg shrink-0" title="Đọc đề bài">🔊</button>
       </div>
+
+      ${mediaHtml}
 
       ${bodyHtml}
 
@@ -346,7 +439,7 @@ export function launchTimedQuiz(subject, title, questions, minutes, bonusStars =
     questions,
     answers: {},
     currentIdx: 0,
-    viewMode: 'single',
+    viewMode: extra.examId ? 'all' : 'single',
     secondsLeft: minutes * 60,
     totalSeconds: minutes * 60,
     warnedOneMinute: false,
@@ -359,6 +452,7 @@ export function launchTimedQuiz(subject, title, questions, minutes, bonusStars =
     examId: extra.examId || null,
     passageTitle: extra.passageTitle || '',
     passage: extra.passage || '',
+    speakingNote: extra.speakingNote || null,
     retryConfig: null
   };
 
