@@ -266,7 +266,12 @@ function renderInlineFillLine(rawText, q, qIdx, userMap, isSub) {
         ? (ok ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900')
         : 'border-sky-400 bg-white focus:border-indigo-600 text-slate-900';
       const ph = b.placeholder || '...';
-      const inputHtml = `<input ${isSub ? 'disabled' : ''} type="text" value="${escapeHtml(val)}" oninput="setInlineFillAnswer(${qIdx}, '${escapeAttr(key)}', this.value)" placeholder="${escapeAttr(ph)}" class="inline-block w-28 sm:w-36 mx-1 px-2.5 py-1 border-b-2 border-t border-x rounded-lg font-black text-sm sm:text-base text-center outline-none align-baseline ${borderCls}" />`;
+      const widthStyle = b.widthCh ? `style="width: ${Math.max(2.4, b.widthCh * 1.05 + 1.2).toFixed(1)}ch"` : '';
+      const sizeCls = b.widthCh
+        ? 'px-1.5 py-0.5 mx-0.5 tracking-widest text-base sm:text-xl'
+        : 'w-28 sm:w-36 mx-1 px-2.5 py-1 text-sm sm:text-base';
+      const maxLenAttr = b.maxLength ? `maxlength="${b.maxLength}"` : '';
+      const inputHtml = `<input ${isSub ? 'disabled' : ''} ${maxLenAttr} ${widthStyle} autocapitalize="none" autocomplete="off" spellcheck="false" type="text" value="${escapeHtml(val)}" oninput="setInlineFillAnswer(${qIdx}, '${escapeAttr(key)}', this.value)" placeholder="${escapeAttr(ph)}" class="inline-block ${sizeCls} border-b-2 border-t border-x rounded-lg font-black text-center outline-none align-baseline ${borderCls}" />`;
       if (isSub && !ok) {
         return `${inputHtml}<span class="inline-block text-xs font-black text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded ml-1">✓ ${escapeHtml(accepted[0])}</span>`;
       }
@@ -327,9 +332,12 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
         </div>
       </div>
     ` : '';
+    const lineTextCls = q.letterFill
+      ? 'text-xl sm:text-2xl font-black text-slate-900 tracking-wider leading-relaxed text-center whitespace-pre-wrap'
+      : 'text-sm sm:text-base font-bold text-slate-800 leading-loose';
     const linesHtml = (q.lines || []).map(line => {
       const txt = typeof line === 'string' ? line : line.text;
-      return `<div class="text-sm sm:text-base font-bold text-slate-800 leading-loose">${renderInlineFillLine(txt, q, qIdx, userMap, isSub)}</div>`;
+      return `<div class="${lineTextCls}">${renderInlineFillLine(txt, q, qIdx, userMap, isSub)}</div>`;
     }).join('');
     bodyHtml = `
       <div class="space-y-4">
@@ -466,9 +474,7 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
             </button>
             <button onclick="stopExamAudioClip()" class="px-2 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-xs" title="Stop">⏹</button>
           </div>
-        ` : `
-          <button onclick="speakText(${JSON.stringify(q.question).replace(/"/g, '&quot;')}, '${practiceSession.subject === 'Tiếng Anh' ? 'en' : 'vi'}')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-lg shrink-0" title="Đọc đề bài">🔊</button>
-        `}
+        ` : ''}
       </div>
 
       ${mediaHtml}
