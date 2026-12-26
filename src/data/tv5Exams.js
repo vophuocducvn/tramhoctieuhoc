@@ -67,11 +67,19 @@ Ngày hội kết thúc, bố và tôi bước ra khỏi cổng trường trong 
       },
       {
         part: 'A. TRẮC NGHIỆM & ĐỌC HIỂU (7,0 điểm)',
-        type: 'fill', form: 'Câu 7 • Liên kết câu',
-        question: 'Chọn các từ (ông, em, đó, và) điền vào 4 chỗ trống (cách nhau bởi dấu phẩy):\n“Bố em là người rất chăm chỉ. Hằng ngày, (1) ........ đi làm từ sáng sớm. Buổi tối, bố thường kể chuyện (2) ........ trò chuyện cùng em. Những câu chuyện (3) ........ giúp em hiểu thêm nhiều điều hay. Em rất yêu quý bố và luôn biết ơn những điều bố dành cho (4) ........ .”',
-        answer: ['ông, và, đó, em', 'ông,và,đó,em'],
-        placeholder: 'VD: ông, và, đó, em',
-        explanation: '(1) ông, (2) và, (3) đó, (4) em.'
+        type: 'inline-fill', form: 'Câu 7 • Liên kết câu',
+        question: 'Chọn các từ ngữ thích hợp trong bảng để điền trực tiếp vào chỗ trống (1)–(4):',
+        wordBank: ['ông', 'em', 'đó', 'và'],
+        lines: [
+          { text: 'Bố em là người rất chăm chỉ. Hằng ngày, (1) {{1}} đi làm từ sáng sớm. Buổi tối, bố thường kể chuyện (2) {{2}} trò chuyện cùng em. Những câu chuyện (3) {{3}} giúp em hiểu thêm nhiều điều hay. Em rất yêu quý bố và luôn biết ơn những điều bố dành cho (4) {{4}}.' }
+        ],
+        blanks: {
+          '1': { answer: 'ông', placeholder: '(1)' },
+          '2': { answer: 'và', placeholder: '(2)' },
+          '3': { answer: 'đó', placeholder: '(3)' },
+          '4': { answer: 'em', placeholder: '(4)' }
+        },
+        explanation: '(1) ông • (2) và • (3) đó • (4) em.'
       },
       {
         part: 'A. TRẮC NGHIỆM & ĐỌC HIỂU (7,0 điểm)',

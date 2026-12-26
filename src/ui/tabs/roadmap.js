@@ -235,17 +235,20 @@ export function registerRoadmapActions({ getActiveStudent, markDailyTaskComplete
 
     markDailyTaskCompleted('lecture');
 
-    if ('speechSynthesis' in window && window.speechSynthesis.paused && lecturePlaying) {
+    if (fallbackAudioEl && fallbackAudioEl.paused && lecturePlaying) {
+      fallbackAudioEl.play().catch(() => {});
+    } else if ('speechSynthesis' in window && window.speechSynthesis.paused && lecturePlaying) {
       window.speechSynthesis.resume();
     } else {
       lectureProgress = 8;
+      const lectureAudioUrl = (lec.voiceLang || 'vi') === 'vi' ? `/audio/lectures/${lec.id}.mp3` : null;
       speakText(lec.voiceScript, lec.voiceLang || 'vi', () => {
         lecturePlaying = false;
         lectureProgress = 100;
         const bar = document.getElementById('lectureProgressBar');
         if (bar) bar.style.width = '100%';
         clearInterval(lectureAnimTimer);
-      });
+      }, lectureAudioUrl);
     }
     lecturePlaying = true;
     clearInterval(lectureAnimTimer);

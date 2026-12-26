@@ -90,19 +90,19 @@ Task 2 – Answer the questions:
     questions: [
       {
         part: 'PART I. LISTENING',
-        partNote: '4 Tasks • Bấm Nghe Audio',
+        partNote: '4 Tasks • Audio thật từ đề thi',
         taskTitle: 'Task 1: Listen and number the pictures (There is one example: d – 0)',
         taskInstruction: 'Listen and number the pictures (a, b, c, e).',
-        audioScript: 'Example. Minh: Where did you go on your school trip, Lucy? Lucy: I went to Ben Thanh Market. Number 1. Bill: What school activity do you like, Lan? Lan: I like doing projects. Number 2. Bill: Where is Class 5A? Ben: It is on the third floor. Number 3. Mai: What would you like to be in the future, Minh? Minh: I would like to be a firefighter. Number 4. Nam: Where were you last weekend, Bill? Bill: I was at the cinema. Nam: What did you do there? Bill: I watched a film.',
+        audioClip: { src: '/audio/denghe.mp3', start: 0, end: 77.5, label: 'Listen Task 1 (00:00–01:17)' },
         type: 'match',
         form: 'Listening • Task 1',
         question: 'Listen and match (1–4) with the pictures (a, b, c, e). (Example: d – 0 Ben Thanh Market)',
         images: [
-          { label: 'Tranh a', src: t1_l1_a },
-          { label: 'Tranh b', src: t1_l1_b },
-          { label: 'Tranh c', src: t1_l1_c },
-          { label: 'Tranh d (Ví dụ 0)', src: t1_l1_d },
-          { label: 'Tranh e', src: t1_l1_e }
+          { label: 'Picture a', src: t1_l1_a },
+          { label: 'Picture b', src: t1_l1_b },
+          { label: 'Picture c', src: t1_l1_c },
+          { label: 'Picture d (Example: 0)', src: t1_l1_d },
+          { label: 'Picture e', src: t1_l1_e }
         ],
         left: [
           { id: '1', text: 'Number 1' },
@@ -122,78 +122,74 @@ Task 2 – Answer the questions:
       {
         part: 'PART I. LISTENING',
         taskTitle: 'Task 2: Listen and circle A, B or C',
-        taskInstruction: 'Listen and circle A, B or C.',
-        audioScript: 'Number 1. Mai: Where is the glue stick? Nam: It is under the desk. Number 2. Lucy: Could you tell me the way to the art room, please? Lan: Sure. Go upstairs. It is on the third floor. Number 3. Mary: Where did you go on your school trip, Lan? Lan: I went to Hoan Kiem Lake. Mary: When did you go there? Lan: Last weekend. Number 4. Nam: Do you like doing projects, Ben? Ben: No, I don\'t. I like playing games. Nam: Why do you like it? Ben: Because I think it is interesting.',
+        taskInstruction: 'Listen to each question and circle A, B or C.',
+        audioClip: { src: '/audio/denghe.mp3', start: 80.2, end: 161.5, label: 'Listen Full Task 2' },
+        questionAudioClip: { src: '/audio/denghe.mp3', start: 91.0, end: 101.0, label: 'Listen Q1' },
         type: 'mcq', form: 'Listening • Task 2 (1)',
         question: '1. Where\'s the glue stick?',
         options: ['Picture A', 'Picture B', 'Picture C'],
         optionImages: [t1_l2_1a, t1_l2_1b, t1_l2_1c],
         answer: 'Picture C',
-        explanation: 'Nam: "It\'s under the desk." → Đáp án C.'
+        explanation: 'Nam: "It\'s under the desk." → Answer: C.'
       },
       {
         part: 'PART I. LISTENING',
         taskTitle: 'Task 2: Listen and circle A, B or C',
+        questionAudioClip: { src: '/audio/denghe.mp3', start: 103.2, end: 119.5, label: 'Listen Q2' },
         type: 'mcq', form: 'Listening • Task 2 (2)',
         question: '2. Could you tell me the way to the art room, please?',
         options: ['Picture A', 'Picture B', 'Picture C'],
         optionImages: [t1_l2_2a, t1_l2_2b, t1_l2_2c],
         answer: 'Picture C',
-        explanation: 'Lan: "Go upstairs. It\'s on the third floor." → Đáp án C.'
+        explanation: 'Lan: "Go upstairs. It\'s on the third floor." → Answer: C.'
       },
       {
         part: 'PART I. LISTENING',
         taskTitle: 'Task 2: Listen and circle A, B or C',
+        questionAudioClip: { src: '/audio/denghe.mp3', start: 121.5, end: 140.5, label: 'Listen Q3' },
         type: 'mcq', form: 'Listening • Task 2 (3)',
         question: '3. Where did Lan go on her school trip?',
         options: ['Picture A', 'Picture B', 'Picture C'],
         optionImages: [t1_l2_3a, t1_l2_3b, t1_l2_3c],
         answer: 'Picture B',
-        explanation: 'Lan: "I went to Hoan Kiem Lake." → Đáp án B.'
+        explanation: 'Lan: "I went to Hoan Kiem Lake." → Answer: B.'
       },
       {
         part: 'PART I. LISTENING',
         taskTitle: 'Task 2: Listen and circle A, B or C',
+        questionAudioClip: { src: '/audio/denghe.mp3', start: 142.8, end: 161.5, label: 'Listen Q4' },
         type: 'mcq', form: 'Listening • Task 2 (4)',
         question: '4. What school activity does Ben like?',
         options: ['Picture A', 'Picture B', 'Picture C'],
         optionImages: [t1_l2_4a, t1_l2_4b, t1_l2_4c],
         answer: 'Picture A',
-        explanation: 'Ben: "I like playing games." → Đáp án A.'
+        explanation: 'Ben: "I like playing games." → Answer: A.'
       },
       {
         part: 'PART I. LISTENING',
-        taskTitle: 'Task 3: Listen and complete the sentences (0. Lucy is Chinese.)',
-        audioScript: 'Number 1. Ken: What did Nam do at the aquarium? Bill: He watched the fish. Number 2. Ken: How can I get to the music room, please? Ben: Go past the library and turn right. Number 3. Mary: What is Lucy\'s favourite school activity? Lan: She likes solving maths problems. Number 4. Lan: Whose glue stick is this? Bill: Let me see. It is Minh\'s.',
-        type: 'fill', form: 'Listening • Task 3 (1)',
-        question: '1. Nam __________ the fish at the aquarium.',
-        answer: 'watched', placeholder: 'Write ONE word...', explanation: 'Bill: "He watched the fish."'
-      },
-      {
-        part: 'PART I. LISTENING',
-        taskTitle: 'Task 3: Listen and complete the sentences (0. Lucy is Chinese.)',
-        type: 'fill', form: 'Listening • Task 3 (2)',
-        question: '2. Go past the __________ and turn right.',
-        answer: 'library', placeholder: 'Write ONE word...', explanation: 'Ben: "Go past the library and turn right."'
-      },
-      {
-        part: 'PART I. LISTENING',
-        taskTitle: 'Task 3: Listen and complete the sentences (0. Lucy is Chinese.)',
-        type: 'fill', form: 'Listening • Task 3 (3)',
-        question: '3. Lucy\'s favourite school activity is solving __________ problems.',
-        answer: 'maths', placeholder: 'Write ONE word...', explanation: 'Lan: "She likes solving maths problems."'
-      },
-      {
-        part: 'PART I. LISTENING',
-        taskTitle: 'Task 3: Listen and complete the sentences (0. Lucy is Chinese.)',
-        type: 'fill', form: 'Listening • Task 3 (4)',
-        question: '4. This glue stick is __________\'s.',
-        answer: 'Minh', placeholder: 'Write the name...', explanation: 'Bill: "It\'s Minh\'s."'
+        taskTitle: 'Task 3: Listen and complete the sentences. There is one example.',
+        audioClip: { src: '/audio/denghe.mp3', start: 164.2, end: 245.5, label: 'Listen Task 3 (02:44–04:05)' },
+        type: 'inline-fill', form: 'Listening • Task 3 (1–4)',
+        question: 'Listen and write ONE word in each blank:',
+        lines: [
+          { text: '0. Lucy is {{ex:Chinese}}.' },
+          { text: '1. Nam {{1}} the fish at the aquarium.' },
+          { text: '2. Go past the {{2}} and turn right.' },
+          { text: '3. Lucy\'s favourite school activity is solving {{3}} problems.' },
+          { text: '4. This glue stick is {{4}}\'s.' }
+        ],
+        blanks: {
+          '1': { answer: 'watched', placeholder: '(1)' },
+          '2': { answer: 'library', placeholder: '(2)' },
+          '3': { answer: 'maths', placeholder: '(3)' },
+          '4': { answer: 'Minh', placeholder: '(4)' }
+        },
+        explanation: '1. watched • 2. library • 3. maths • 4. Minh'
       },
       {
         part: 'PART I. LISTENING',
         taskTitle: 'Task 4: Listen and circle A, B or C',
-        audioScript: 'Ben: Hello, I am Ben. This is my school. My class is Class 5C. It is on the third floor. The music room is on the first floor. To get there from my class, go downstairs and turn right. The computer room is on the second floor. To get there, go downstairs, go past the library and turn right.',
+        audioClip: { src: '/audio/denghe.mp3', start: 248.3, end: 292.0, label: 'Listen Task 4 (04:08–04:52)' },
         type: 'mcq', form: 'Listening • Task 4 (1)',
         question: '1. How can you get to the music room from Class 5C?',
         options: ['Go upstairs and turn right.', 'Go downstairs and turn right.', 'Go downstairs and turn left.'],
@@ -246,32 +242,25 @@ Task 2 – Answer the questions:
       },
       {
         part: 'PART II. READING',
-        taskTitle: 'Task 2: Look, read and complete the dialogues with the words in the box',
-        taskInstruction: 'Word bank: solving • are • where • doesn\'t • Why • does • do • fun (0. do)',
-        type: 'fill', form: 'Reading • Task 2 (1)',
-        question: 'Minh: What school activity (0) do you like, Ken?\nKen: I like (1) ________ maths problems.',
-        answer: 'solving', placeholder: 'Fill in (1)...', explanation: 'solving maths problems (giải toán).'
-      },
-      {
-        part: 'PART II. READING',
-        taskTitle: 'Task 2: Look, read and complete the dialogues with the words in the box',
-        type: 'fill', form: 'Reading • Task 2 (2)',
-        question: 'Minh: (2) ________ do you like it?\nKen: Because it\'s (3) ________.',
-        answer: 'Why', placeholder: 'Fill in (2)...', explanation: 'Why (tại sao).'
-      },
-      {
-        part: 'PART II. READING',
-        taskTitle: 'Task 2: Look, read and complete the dialogues with the words in the box',
-        type: 'fill', form: 'Reading • Task 2 (3)',
-        question: 'Minh: Why do you like it?\nKen: Because it\'s (3) ________.',
-        answer: 'fun', placeholder: 'Fill in (3)...', explanation: 'fun (vui).'
-      },
-      {
-        part: 'PART II. READING',
-        taskTitle: 'Task 2: Look, read and complete the dialogues with the words in the box',
-        type: 'fill', form: 'Reading • Task 2 (4)',
-        question: 'Minh: Does Ben like solving maths problems?\nKen: No, he (4) ________. He likes playing games.',
-        answer: "doesn\'t", placeholder: 'Fill in (4)...', explanation: "No, he doesn\'t."
+        taskTitle: 'Task 2: Look, read and complete the dialogues with the words in the box. There is one example.',
+        type: 'inline-fill', form: 'Reading • Task 2 (1–4)',
+        question: 'Choose the words from the box to fill in blanks (1)–(4):',
+        wordBank: ['solving', 'are', 'where', "doesn't", 'Why', 'does', 'do', 'fun'],
+        lines: [
+          { text: 'Minh: What school activity (0) {{ex:do}} you like, Ken?' },
+          { text: 'Ken: I like (1) {{1}} maths problems.' },
+          { text: 'Minh: (2) {{2}} do you like it?' },
+          { text: 'Ken: Because it\'s (3) {{3}}.' },
+          { text: 'Minh: Does Ben like solving maths problems?' },
+          { text: 'Ken: No, he (4) {{4}}. He likes playing games.' }
+        ],
+        blanks: {
+          '1': { answer: 'solving', placeholder: '(1)' },
+          '2': { answer: 'Why', placeholder: '(2)' },
+          '3': { answer: 'fun', placeholder: '(3)' },
+          '4': { answer: "doesn't", placeholder: '(4)' }
+        },
+        explanation: '(1) solving • (2) Why • (3) fun • (4) doesn\'t'
       },
       {
         part: 'PART II. READING',
@@ -485,10 +474,24 @@ Task 2 – Answer the questions:
         answerMap: { '1': 'd', '2': 'c', '3': 'b', '4': 'a' },
         explanation: '1–d, 2–c, 3–b, 4–a.'
       },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.1', question: 'Read and complete using (Street, flat, address, building) — Blank (1):\n"I live in a (1) _______ on the eighth floor of a tall (2) _______. My (3) _______ is 93 Nguyen Trai (4) _______."', answer: 'flat', placeholder: 'Fill in (1)...', explanation: '(1) flat (căn hộ).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.2', question: 'Read and complete using (Street, flat, address, building) — Blank (2):\n"I live in a flat on the eighth floor of a tall (2) _______. My (3) _______ is 93 Nguyen Trai (4) _______."', answer: 'building', placeholder: 'Fill in (2)...', explanation: '(2) building (tòa nhà).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.3', question: 'Read and complete using (Street, flat, address, building) — Blank (3):\n"I live in a flat on the eighth floor of a tall building. My (3) _______ is 93 Nguyen Trai (4) _______."', answer: 'address', placeholder: 'Fill in (3)...', explanation: '(3) address (địa chỉ).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.4', question: 'Read and complete using (Street, flat, address, building) — Blank (4):\n"My address is 93 Nguyen Trai (4) _______."', answer: 'Street', placeholder: 'Fill in (4)...', explanation: '(4) Street (đường/phố).' },
+      {
+        type: 'inline-fill',
+        part: 'PART II. READING AND WRITING (20 minutes)',
+        taskTitle: 'Question 6: Read and complete (1 pt)',
+        form: 'Question 6',
+        question: 'Read and complete the passage with the words from the box.',
+        wordBank: ['Street', 'flat', 'address', 'building'],
+        lines: [
+          'I live in a (1) {{1}} on the eighth floor of a tall (2) {{2}}. My (3) {{3}} is 93 Nguyen Trai (4) {{4}}.'
+        ],
+        blanks: {
+          '1': { answer: 'flat', placeholder: '(1)' },
+          '2': { answer: 'building', placeholder: '(2)' },
+          '3': { answer: 'address', placeholder: '(3)' },
+          '4': { answer: 'Street', placeholder: '(4)' }
+        },
+        explanation: '(1) flat, (2) building, (3) address, (4) Street.'
+      },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look at the pictures and write ONE word for each gap (1 pt)', form: 'Question 7.1', image: q7_p2_1, question: '1. Look at the picture and write ONE word: I\'d like to be a _________.', answer: 'firefighter', placeholder: 'Write ONE word...', explanation: 'firefighter (lính cứu hỏa).' },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look at the pictures and write ONE word for each gap (1 pt)', form: 'Question 7.2', image: q7_p2_2, question: '2. Look at the picture and write ONE word: I live in the _________.', answer: 'countryside', placeholder: 'Write ONE word...', explanation: 'countryside (nông thôn).' },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look at the pictures and write ONE word for each gap (1 pt)', form: 'Question 7.3', image: q7_p2_3, question: '3. Look at the picture and write ONE word: Akiko is _________.', answer: 'Japanese', placeholder: 'Write ONE word...', explanation: 'Japanese (người Nhật Bản).' },
@@ -587,10 +590,24 @@ Task 2 – Answer the questions:
         answerMap: { '1': 'c', '2': 'd', '3': 'b', '4': 'a' },
         explanation: '1–c, 2–d, 3–b, 4–a.'
       },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.1', question: 'Read and complete using (like, nationality, helpful, Australian) — Blank (1):\n"My pen friend is from Australia. His (1) _______ is (2) _______. He\'s friendly and (3) _______. He always helps his friends. What\'s your pen friend (4) _______?"', answer: 'nationality', placeholder: 'Fill in (1)...', explanation: '(1) nationality (quốc tịch).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.2', question: 'Read and complete using (like, nationality, helpful, Australian) — Blank (2):\n"My pen friend is from Australia. His nationality is (2) _______."', answer: 'Australian', placeholder: 'Fill in (2)...', explanation: '(2) Australian (người Úc).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.3', question: 'Read and complete using (like, nationality, helpful, Australian) — Blank (3):\n"He\'s friendly and (3) _______. He always helps his friends."', answer: 'helpful', placeholder: 'Fill in (3)...', explanation: '(3) helpful (hay giúp đỡ).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.4', question: 'Read and complete using (like, nationality, helpful, Australian) — Blank (4):\n"What\'s your pen friend (4) _______?"', answer: 'like', placeholder: 'Fill in (4)...', explanation: '(4) like (tính cách như thế nào).' },
+      {
+        type: 'inline-fill',
+        part: 'PART II. READING AND WRITING (20 minutes)',
+        taskTitle: 'Question 6: Read and complete (1 pt)',
+        form: 'Question 6',
+        question: 'Read and complete the passage with the words from the box.',
+        wordBank: ['like', 'nationality', 'helpful', 'Australian'],
+        lines: [
+          "My pen friend is from Australia. His (1) {{1}} is (2) {{2}}. He's friendly and (3) {{3}}. He always helps his friends. What's your pen friend (4) {{4}}?"
+        ],
+        blanks: {
+          '1': { answer: 'nationality', placeholder: '(1)' },
+          '2': { answer: 'Australian', placeholder: '(2)' },
+          '3': { answer: 'helpful', placeholder: '(3)' },
+          '4': { answer: 'like', placeholder: '(4)' }
+        },
+        explanation: '(1) nationality, (2) Australian, (3) helpful, (4) like.'
+      },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look and write. Reorder the letters to make words (1 pt)', form: 'Question 7.1', image: q7_p4_1, question: 'Reorder the letters: o t i p l', answer: 'pilot', placeholder: 'Write the word...', explanation: 'otipl -> pilot (phi công).' },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look and write. Reorder the letters to make words (1 pt)', form: 'Question 7.2', image: q7_p4_2, question: 'Reorder the letters: o r w t e', answer: 'tower', placeholder: 'Write the word...', explanation: 'orwte -> tower (tòa tháp).' },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look and write. Reorder the letters to make words (1 pt)', form: 'Question 7.3', image: q7_p4_3, question: 'Reorder the letters: a e h r e t t', answer: 'theatre', placeholder: 'Write the word...', explanation: 'aehrett -> theatre (nhà hát).' },
@@ -689,10 +706,24 @@ Task 2 – Answer the questions:
         answerMap: { '1': 'd', '2': 'c', '3': 'a', '4': 'b' },
         explanation: '1–d, 2–c, 3–a, 4–b.'
       },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.1', question: 'Read and complete using (because, stories, writer, future) — Blank (1):\n"What would you like to be in the (1) _______? I\'d like to be a (2) _______ (3) _______ I\'d like to write (4) _______ for children."', answer: 'future', placeholder: 'Fill in (1)...', explanation: '(1) future (tương lai).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.2', question: 'Read and complete using (because, stories, writer, future) — Blank (2):\n"I\'d like to be a (2) _______ (3) _______ I\'d like to write (4) _______ for children."', answer: 'writer', placeholder: 'Fill in (2)...', explanation: '(2) writer (nhà văn).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.3', question: 'Read and complete using (because, stories, writer, future) — Blank (3):\n"I\'d like to be a writer (3) _______ I\'d like to write (4) _______ for children."', answer: 'because', placeholder: 'Fill in (3)...', explanation: '(3) because (bởi vì).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.4', question: 'Read and complete using (because, stories, writer, future) — Blank (4):\n"I\'d like to write (4) _______ for children."', answer: 'stories', placeholder: 'Fill in (4)...', explanation: '(4) stories (những câu chuyện).' },
+      {
+        type: 'inline-fill',
+        part: 'PART II. READING AND WRITING (20 minutes)',
+        taskTitle: 'Question 6: Read and complete (1 pt)',
+        form: 'Question 6',
+        question: 'Read and complete the passage with the words from the box.',
+        wordBank: ['because', 'stories', 'writer', 'future'],
+        lines: [
+          "What would you like to be in the (1) {{1}}? I'd like to be a (2) {{2}} (3) {{3}} I'd like to write (4) {{4}} for children."
+        ],
+        blanks: {
+          '1': { answer: 'future', placeholder: '(1)' },
+          '2': { answer: 'writer', placeholder: '(2)' },
+          '3': { answer: 'because', placeholder: '(3)' },
+          '4': { answer: 'stories', placeholder: '(4)' }
+        },
+        explanation: '(1) future, (2) writer, (3) because, (4) stories.'
+      },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look and complete the words (1 pt)', form: 'Question 7.1', image: q7_p6_1, question: 'Complete the word: w _ i _ e _', answer: 'writer', placeholder: 'Complete the word...', explanation: 'writer (nhà văn).' },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look and complete the words (1 pt)', form: 'Question 7.2', image: q7_p6_2, question: 'Complete the word: c _ t _', answer: 'city', placeholder: 'Complete the word...', explanation: 'city (thành phố).' },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look and complete the words (1 pt)', form: 'Question 7.3', image: q7_p6_3, question: 'Complete the word: z _ o', answer: 'zoo', placeholder: 'Complete the word...', explanation: 'zoo (sở thú).' },
@@ -791,10 +822,24 @@ Task 2 – Answer the questions:
         answerMap: { '1': 'c', '2': 'd', '3': 'a', '4': 'b' },
         explanation: '1–c, 2–d, 3–a, 4–b.'
       },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.1', question: 'Read and complete using (room, library, stairs, reading) — Blank (1):\n"Our art room is on the second floor. The (1) _______ is on the ground floor. I like (2) _______ books there. To go to the computer (3) _______, go up the (4) _______ to the third floor."', answer: 'library', placeholder: 'Fill in (1)...', explanation: '(1) library (thư viện).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.2', question: 'Read and complete using (room, library, stairs, reading) — Blank (2):\n"The library is on the ground floor. I like (2) _______ books there."', answer: 'reading', placeholder: 'Fill in (2)...', explanation: '(2) reading (đọc sách).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.3', question: 'Read and complete using (room, library, stairs, reading) — Blank (3):\n"To go to the computer (3) _______, go up the (4) _______ to the third floor."', answer: 'room', placeholder: 'Fill in (3)...', explanation: '(3) room (phòng máy tính).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.4', question: 'Read and complete using (room, library, stairs, reading) — Blank (4):\n"To go to the computer room, go up the (4) _______ to the third floor."', answer: 'stairs', placeholder: 'Fill in (4)...', explanation: '(4) stairs (cầu thang).' },
+      {
+        type: 'inline-fill',
+        part: 'PART II. READING AND WRITING (20 minutes)',
+        taskTitle: 'Question 6: Read and complete (1 pt)',
+        form: 'Question 6',
+        question: 'Read and complete the passage with the words from the box.',
+        wordBank: ['room', 'library', 'stairs', 'reading'],
+        lines: [
+          'Our art room is on the second floor. The (1) {{1}} is on the ground floor. I like (2) {{2}} books there. To go to the computer (3) {{3}}, go up the (4) {{4}} to the third floor.'
+        ],
+        blanks: {
+          '1': { answer: 'library', placeholder: '(1)' },
+          '2': { answer: 'reading', placeholder: '(2)' },
+          '3': { answer: 'room', placeholder: '(3)' },
+          '4': { answer: 'stairs', placeholder: '(4)' }
+        },
+        explanation: '(1) library, (2) reading, (3) room, (4) stairs.'
+      },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look at the pictures and write ONE word for each gap (1 pt)', form: 'Question 7.1', image: q7_p8_1, question: '1. Look at the picture and write ONE word: My mother is a _________. She works for a TV station.', answer: 'reporter', placeholder: 'Write ONE word...', explanation: 'reporter (phóng viên).' },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look at the pictures and write ONE word for each gap (1 pt)', form: 'Question 7.2', image: q7_p8_2, question: '2. Look at the picture and write ONE word: I often go for a _________ in the park.', answer: 'walk', placeholder: 'Write ONE word...', explanation: 'go for a walk (đi dạo).' },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look at the pictures and write ONE word for each gap (1 pt)', form: 'Question 7.3', image: q7_p8_3, question: '3. Look at the picture and write ONE word: We were at the _________ last summer.', answer: 'campsite', placeholder: 'Write ONE word...', explanation: 'campsite (khu cắm trại).' },
@@ -893,10 +938,24 @@ Task 2 – Answer the questions:
         answerMap: { '1': 'b', '2': 'd', '3': 'a', '4': 'c' },
         explanation: '1–b, 2–d, 3–a, 4–c.'
       },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.1', question: 'Read and complete using (was, visited, by, took) — Blank (1):\n"Last month, my class went to Hoan Kiem Lake. We went there (1) _______ bus. We (2) _______ Ngoc Son Temple and (3) _______ a lot of photos. It (4) _______ a fun day."', answer: 'by', placeholder: 'Fill in (1)...', explanation: '(1) by (đi bằng xe buýt).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.2', question: 'Read and complete using (was, visited, by, took) — Blank (2):\n"We (2) _______ Ngoc Son Temple and (3) _______ a lot of photos."', answer: 'visited', placeholder: 'Fill in (2)...', explanation: '(2) visited (đã thăm).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.3', question: 'Read and complete using (was, visited, by, took) — Blank (3):\n"We visited Ngoc Son Temple and (3) _______ a lot of photos."', answer: 'took', placeholder: 'Fill in (3)...', explanation: '(3) took (took photos: chụp ảnh).' },
-      { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 6: Read and complete (1 pt)', form: 'Question 6.4', question: 'Read and complete using (was, visited, by, took) — Blank (4):\n"It (4) _______ a fun day."', answer: 'was', placeholder: 'Fill in (4)...', explanation: '(4) was (đó là một ngày vui).' },
+      {
+        type: 'inline-fill',
+        part: 'PART II. READING AND WRITING (20 minutes)',
+        taskTitle: 'Question 6: Read and complete (1 pt)',
+        form: 'Question 6',
+        question: 'Read and complete the passage with the words from the box.',
+        wordBank: ['was', 'visited', 'by', 'took'],
+        lines: [
+          'Last month, my class went to Hoan Kiem Lake. We went there (1) {{1}} bus. We (2) {{2}} Ngoc Son Temple and (3) {{3}} a lot of photos. It (4) {{4}} a fun day.'
+        ],
+        blanks: {
+          '1': { answer: 'by', placeholder: '(1)' },
+          '2': { answer: 'visited', placeholder: '(2)' },
+          '3': { answer: 'took', placeholder: '(3)' },
+          '4': { answer: 'was', placeholder: '(4)' }
+        },
+        explanation: '(1) by, (2) visited, (3) took, (4) was.'
+      },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look and write. Reorder the letters to make words (1 pt)', form: 'Question 7.1', image: q7_p10_1, question: 'Reorder the letters: o c o k', answer: 'cook', placeholder: 'Write the word...', explanation: 'ocok -> cook (nấu ăn / đầu bếp).' },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look and write. Reorder the letters to make words (1 pt)', form: 'Question 7.2', image: q7_p10_2, question: 'Reorder the letters: m m u e s u', answer: 'museum', placeholder: 'Write the word...', explanation: 'mmuesu -> museum (bảo tàng).' },
       { type: 'fill', part: 'PART II. READING AND WRITING (20 minutes)', taskTitle: 'Question 7: Look and write. Reorder the letters to make words (1 pt)', form: 'Question 7.3', image: q7_p10_3, question: 'Reorder the letters: e c i r d o n u s t y', answer: 'countryside', placeholder: 'Write the word...', explanation: 'ecirdonusty -> countryside (nông thôn).' },

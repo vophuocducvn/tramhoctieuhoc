@@ -396,7 +396,7 @@ export function renderParentTab() {
           <div>
             <label class="block text-xs font-black text-slate-600 uppercase mb-1">Kiểm tra giọng đọc</label>
             <div class="flex gap-2">
-              <button onclick="speakText('Xin chào Phước Thịnh và Ái Vy! Chúc hai con học thật giỏi nhé!', 'vi')" class="flex-1 bg-sky-100 hover:bg-sky-200 text-sky-900 font-black py-2 rounded-xl text-xs">🔊 Việt</button>
+              <button onclick="speakText('Xin chào Phước Thịnh và Ái Vy! Chúc hai con học thật giỏi nhé!', 'vi', null, '/audio/lectures/sample_vi.mp3')" class="flex-1 bg-sky-100 hover:bg-sky-200 text-sky-900 font-black py-2 rounded-xl text-xs">🔊 Việt</button>
               <button onclick="speakText('Hello! Great job on your English practice today!', 'en')" class="flex-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-black py-2 rounded-xl text-xs">🔊 Anh</button>
             </div>
           </div>

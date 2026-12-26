@@ -84,13 +84,67 @@ function normalizeVietnameseMathSpeech(text) {
     .replace(/\s*=\s*/g, ' bằng ');
 }
 
+let activeSegmentTimer = null;
+
 export function stopAllSpeech() {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
+  if (activeSegmentTimer) {
+    clearInterval(activeSegmentTimer);
+    activeSegmentTimer = null;
+  }
   if (fallbackAudioEl) {
     fallbackAudioEl.pause();
+    fallbackAudioEl.ontimeupdate = null;
+    fallbackAudioEl.onended = null;
     fallbackAudioEl = null;
+  }
+}
+
+export function playAudioSegment(url, { startSec = 0, endSec = null, onEnd = null } = {}) {
+  stopAllSpeech();
+  try {
+    const audio = new Audio(url);
+    fallbackAudioEl = audio;
+    const finish = () => {
+      if (activeSegmentTimer) {
+        clearInterval(activeSegmentTimer);
+        activeSegmentTimer = null;
+      }
+      if (fallbackAudioEl === audio) {
+        audio.pause();
+        fallbackAudioEl = null;
+      }
+      if (onEnd) onEnd();
+    };
+    audio.onended = finish;
+    audio.onerror = finish;
+    const beginPlay = () => {
+      if (startSec > 0) {
+        try { audio.currentTime = startSec; } catch (e) {}
+      }
+      if (endSec !== null && endSec > startSec) {
+        activeSegmentTimer = setInterval(() => {
+          if (fallbackAudioEl !== audio) {
+            clearInterval(activeSegmentTimer);
+            activeSegmentTimer = null;
+            return;
+          }
+          if (audio.currentTime >= endSec) {
+            finish();
+          }
+        }, 120);
+      }
+      audio.play().catch(finish);
+    };
+    if (audio.readyState >= 1) {
+      beginPlay();
+    } else {
+      audio.onloadedmetadata = beginPlay;
+    }
+  } catch (e) {
+    if (onEnd) onEnd();
   }
 }
 
@@ -117,8 +171,28 @@ function playGoogleTTSFallback(cleanText, langCode, onEndCallback) {
   }
 }
 
-export function speakText(rawText, lang = 'vi', onEndCallback = null) {
+export function speakText(rawText, lang = 'vi', onEndCallback = null, audioUrl = null) {
   stopAllSpeech();
+  if (audioUrl) {
+    try {
+      const audio = new Audio(audioUrl);
+      fallbackAudioEl = audio;
+      audio.onended = () => {
+        if (fallbackAudioEl === audio) fallbackAudioEl = null;
+        if (onEndCallback) onEndCallback();
+      };
+      audio.onerror = () => {
+        if (fallbackAudioEl === audio) fallbackAudioEl = null;
+        speakText(rawText, lang, onEndCallback, null);
+      };
+      audio.play().catch(() => {
+        if (fallbackAudioEl === audio) fallbackAudioEl = null;
+        speakText(rawText, lang, onEndCallback, null);
+      });
+      return;
+    } catch (e) {}
+  }
+
   const text = lang === 'vi' ? normalizeVietnameseMathSpeech(rawText) : rawText;
 
   if (!('speechSynthesis' in window)) {

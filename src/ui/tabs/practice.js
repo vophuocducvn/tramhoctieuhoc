@@ -1,7 +1,7 @@
 import { getSubjectQuestions } from '../../data/math5Generator.js';
 import { OTHER5_EXAMS } from '../../data/other5Exams.js';
 import { IT5_EXAMS } from '../../data/it5Exams.js';
-import { speakText } from '../../utils/audio.js';
+import { speakText, playAudioSegment, stopAllSpeech } from '../../utils/audio.js';
 import { shuffleArray, showToast, escapeAttr, escapeHtml, normalizeAnswerText } from '../../utils/helpers.js';
 import { saveStateToCloud } from '../../firebase/sync.js';
 
@@ -21,6 +21,7 @@ function isQuestionAnswered(q, ans) {
   const qType = q.type || 'mcq';
   if (qType === 'mcq') return Boolean(ans);
   if (qType === 'fill' || qType === 'essay') return typeof ans === 'string' && ans.trim().length > 0;
+  if (qType === 'inline-fill') return ans && typeof ans === 'object' && Object.values(ans).some(v => typeof v === 'string' && v.trim().length > 0);
   if (qType === 'tf') return ans && typeof ans === 'object' && Object.keys(ans).length > 0;
   if (qType === 'match') return ans && typeof ans === 'object' && Object.keys(ans).length > 0;
   return false;
@@ -59,7 +60,14 @@ export function renderPracticeTab(st) {
               <div class="font-black text-sm text-sky-900">${escapeHtml(q.taskTitle)}</div>
               ${q.taskInstruction ? `<div class="text-xs font-bold text-slate-600 mt-0.5">${escapeHtml(q.taskInstruction)}</div>` : ''}
             </div>
-            ${q.audioScript ? `
+            ${q.audioClip ? `
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="playExamAudioClip('${escapeAttr(q.audioClip.src)}', ${q.audioClip.start || 0}, ${q.audioClip.end || 'null'})" class="btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-black px-3.5 py-2 rounded-xl text-xs">
+                  🔊 ${escapeHtml(q.audioClip.label || (practiceSession.subject === 'Tiếng Anh' ? 'Listen (Audio)' : 'Nghe bài nghe'))}
+                </button>
+                <button onclick="stopExamAudioClip()" class="px-2.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-xs" title="Stop">⏹</button>
+              </div>
+            ` : q.audioScript ? `
               <button onclick="speakText(${JSON.stringify(q.audioScript).replace(/"/g, '&quot;')}, 'en')" class="btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-black px-3.5 py-2 rounded-xl text-xs shrink-0">
                 🔊 ${practiceSession.subject === 'Tiếng Anh' ? 'Listen (Audio)' : 'Nghe bài nghe (Audio)'}
               </button>
@@ -222,6 +230,18 @@ function isQuestionCorrect(q, userChoice) {
     const accepted = Array.isArray(q.answer) ? q.answer : [q.answer];
     return accepted.some(a => normalizeAnswerText(a) === u);
   }
+  if (qType === 'inline-fill') {
+    if (!userChoice || typeof userChoice !== 'object') return false;
+    const keys = Object.keys(q.blanks || {});
+    if (keys.length === 0) return false;
+    return keys.every(k => {
+      const u = normalizeAnswerText(userChoice[k]);
+      if (!u) return false;
+      const b = q.blanks[k];
+      const accepted = Array.isArray(b.answer) ? b.answer : [b.answer];
+      return accepted.some(a => normalizeAnswerText(a) === u);
+    });
+  }
   if (qType === 'tf') {
     if (!userChoice || typeof userChoice !== 'object') return false;
     return q.items.every((item, idx) => userChoice[idx] === item.answer);
@@ -231,6 +251,27 @@ function isQuestionCorrect(q, userChoice) {
     return q.left.every(l => userChoice[l.id] === q.answerMap[l.id]);
   }
   return null;
+}
+
+function renderInlineFillLine(rawText, q, qIdx, userMap, isSub) {
+  const escaped = escapeHtml(rawText);
+  return escaped
+    .replace(/\{\{ex:([^}]+)\}\}/g, '<span class="text-rose-600 font-black italic underline decoration-rose-300 underline-offset-4 px-1">$1</span>')
+    .replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (_, key) => {
+      const b = (q.blanks && q.blanks[key]) || { answer: '' };
+      const val = typeof userMap[key] === 'string' ? userMap[key] : '';
+      const accepted = Array.isArray(b.answer) ? b.answer : [b.answer];
+      const ok = isSub && accepted.some(a => normalizeAnswerText(a) === normalizeAnswerText(val));
+      const borderCls = isSub
+        ? (ok ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900')
+        : 'border-sky-400 bg-white focus:border-indigo-600 text-slate-900';
+      const ph = b.placeholder || '...';
+      const inputHtml = `<input ${isSub ? 'disabled' : ''} type="text" value="${escapeHtml(val)}" oninput="setInlineFillAnswer(${qIdx}, '${escapeAttr(key)}', this.value)" placeholder="${escapeAttr(ph)}" class="inline-block w-28 sm:w-36 mx-1 px-2.5 py-1 border-b-2 border-t border-x rounded-lg font-black text-sm sm:text-base text-center outline-none align-baseline ${borderCls}" />`;
+      if (isSub && !ok) {
+        return `${inputHtml}<span class="inline-block text-xs font-black text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded ml-1">✓ ${escapeHtml(accepted[0])}</span>`;
+      }
+      return inputHtml;
+    });
 }
 
 function renderQuestionCard(q, qIdx, viewMode = 'single') {
@@ -276,6 +317,27 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
         ${q.unit ? `<span class="font-black text-slate-700 text-base">${q.unit}</span>` : ''}
       </div>
       ${isSub && !correctness ? `<div class="text-xs font-black text-emerald-700 mt-1">${isEn ? 'Correct answer:' : 'Đáp án chuẩn:'} ${displayAns} ${q.unit || ''}</div>` : ''}
+    `;
+  } else if (qType === 'inline-fill') {
+    const userMap = (userChoice && typeof userChoice === 'object') ? userChoice : {};
+    const wordBankHtml = Array.isArray(q.wordBank) && q.wordBank.length > 0 ? `
+      <div class="p-3 rounded-xl border-2 border-sky-600 bg-sky-50/90 shadow-sm">
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2 text-center">
+          ${q.wordBank.map(w => `<span class="px-2 py-1.5 rounded-lg bg-white border border-sky-200 font-black text-sm text-sky-700 shadow-xs">${escapeHtml(w)}</span>`).join('')}
+        </div>
+      </div>
+    ` : '';
+    const linesHtml = (q.lines || []).map(line => {
+      const txt = typeof line === 'string' ? line : line.text;
+      return `<div class="text-sm sm:text-base font-bold text-slate-800 leading-loose">${renderInlineFillLine(txt, q, qIdx, userMap, isSub)}</div>`;
+    }).join('');
+    bodyHtml = `
+      <div class="space-y-4">
+        ${wordBankHtml}
+        <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-2.5">
+          ${linesHtml}
+        </div>
+      </div>
     `;
   } else if (qType === 'tf') {
     const tfMap = userChoice || {};
@@ -376,7 +438,14 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
             ${q.part ? `<span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-black">${escapeHtml(q.part)}</span>` : ''}
             ${q.taskTitle ? `<span class="px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-900 text-xs font-black">${escapeHtml(q.taskTitle)}</span>` : ''}
           </div>
-          ${q.audioScript ? `
+          ${q.audioClip ? `
+            <div class="flex items-center gap-1.5">
+              <button onclick="playExamAudioClip('${escapeAttr(q.audioClip.src)}', ${q.audioClip.start || 0}, ${q.audioClip.end || 'null'})" class="px-3 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-black text-xs">
+                🔊 ${escapeHtml(q.audioClip.label || (practiceSession.subject === 'Tiếng Anh' ? 'Listen (Audio)' : 'Nghe bài nghe'))}
+              </button>
+              <button onclick="stopExamAudioClip()" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-xs" title="Stop">⏹</button>
+            </div>
+          ` : q.audioScript ? `
             <button onclick="speakText(${JSON.stringify(q.audioScript).replace(/"/g, '&quot;')}, 'en')" class="px-3 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-black text-xs">
               🔊 ${practiceSession.subject === 'Tiếng Anh' ? 'Listen (Audio)' : 'Nghe bài nghe'}
             </button>
@@ -390,7 +459,16 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
           ${q.form ? `<span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-extrabold px-2.5 py-0.5 rounded-lg mr-2">${q.form}</span>` : ''}
           ${q.question}
         </div>
-        <button onclick="speakText(${JSON.stringify(q.question).replace(/"/g, '&quot;')}, '${practiceSession.subject === 'Tiếng Anh' ? 'en' : 'vi'}')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-lg shrink-0" title="Đọc đề bài">🔊</button>
+        ${q.questionAudioClip ? `
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="playExamAudioClip('${escapeAttr(q.questionAudioClip.src)}', ${q.questionAudioClip.start || 0}, ${q.questionAudioClip.end || 'null'})" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs shrink-0" title="Listen to this question">
+              🔊 ${escapeHtml(q.questionAudioClip.label || 'Listen')}
+            </button>
+            <button onclick="stopExamAudioClip()" class="px-2 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-xs" title="Stop">⏹</button>
+          </div>
+        ` : `
+          <button onclick="speakText(${JSON.stringify(q.question).replace(/"/g, '&quot;')}, '${practiceSession.subject === 'Tiếng Anh' ? 'en' : 'vi'}')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-lg shrink-0" title="Đọc đề bài">🔊</button>
+        `}
       </div>
 
       ${mediaHtml}
@@ -590,6 +668,22 @@ export function registerPracticeActions(deps) {
   window.setFillAnswer = (qIdx, val) => {
     if (!practiceSession || practiceSession.submitted) return;
     practiceSession.answers[qIdx] = val;
+  };
+
+  window.setInlineFillAnswer = (qIdx, key, val) => {
+    if (!practiceSession || practiceSession.submitted) return;
+    if (!practiceSession.answers[qIdx] || typeof practiceSession.answers[qIdx] !== 'object') {
+      practiceSession.answers[qIdx] = {};
+    }
+    practiceSession.answers[qIdx][key] = val;
+  };
+
+  window.playExamAudioClip = (src, startSec, endSec) => {
+    playAudioSegment(src, { startSec: Number(startSec) || 0, endSec: endSec != null ? Number(endSec) : null });
+  };
+
+  window.stopExamAudioClip = () => {
+    stopAllSpeech();
   };
 
   window.setTfAnswer = (qIdx, itemIdx, flag) => {
