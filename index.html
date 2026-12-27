@@ -22,6 +22,12 @@
     </div>
   </div>
 
+  <!-- Profile Gate Overlay (shown before entering main app) -->
+  <div id="profileGateOverlay" class="fixed inset-0 z-[60] hidden"></div>
+
+  <!-- Floating Living Pet & AI Assistant Root -->
+  <div id="petAssistantRoot"></div>
+
   <!-- Compact Single-Row Header -->
   <header id="appHeader" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -39,21 +45,17 @@
         </div>
       </div>
 
-      <!-- 2 Siblings Profile Switcher -->
-      <div class="flex items-center bg-slate-100 p-1 rounded-2xl border-2 border-slate-200 gap-1">
-        <button onclick="switchProfile('thinh')" id="btnProfileThinh" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow">
-          <img id="hdrAvatarImgThinh" src="/images/pets/robot.jpg" alt="Thịnh" class="w-7 h-7 rounded-full object-cover border border-white/60" />
+      <!-- Dynamic Active Student Switcher -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-2xl border-2 border-slate-200 gap-1.5">
+        <button onclick="openAvatarEditor(window.appState.activeStudentId)" id="hdrActiveProfileBtn" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow" title="Bấm để đổi ảnh đại diện">
+          <img id="hdrAvatarImgActive" src="/images/pets/robot.jpg" alt="Bé" class="w-7 h-7 rounded-full object-cover border border-white/70 bg-white" />
           <div class="text-left leading-tight">
-            <div id="hdrNameThinh" class="max-w-[95px] sm:max-w-none truncate">Phước Thịnh</div>
-            <div class="text-[10px] opacity-90"><span id="hdrClassThinh">5E1</span> • <span id="headerStarsThinh">28</span>⭐</div>
+            <div id="hdrNameActive" class="max-w-[115px] sm:max-w-none truncate">Phước Thịnh</div>
+            <div class="text-[10px] opacity-90"><span id="hdrClassActive">5E1</span> • <span id="headerStarsActive">28</span>⭐</div>
           </div>
         </button>
-        <button onclick="switchProfile('vy')" id="btnProfileVy" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all text-slate-700 hover:bg-white">
-          <img id="hdrAvatarImgVy" src="/images/pets/horse.jpg" alt="Ái Vy" class="w-7 h-7 rounded-full object-cover border border-slate-300" />
-          <div class="text-left leading-tight">
-            <div id="hdrNameVy" class="max-w-[85px] sm:max-w-none truncate">Ái Vy</div>
-            <div class="text-[10px] opacity-80"><span id="hdrClassVy">1A8</span> • <span id="headerStarsVy">10</span>⭐</div>
-          </div>
+        <button onclick="openProfileGate()" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 transition-all" title="Chuyển sang bé khác">
+          🔄 <span class="hidden sm:inline">Đổi bé</span>
         </button>
       </div>
 
@@ -109,7 +111,10 @@
   <div id="heroStripWrap" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
     <div id="heroBanner" class="notebook-card px-4 py-3 bg-gradient-to-r from-sky-50 via-white to-indigo-50 border-sky-300 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img id="heroAvatarImg" src="/images/pets/robot.jpg" alt="Bạn đồng hành" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 border-sky-400 shadow-sm shrink-0" />
+        <button onclick="openAvatarEditor(window.appState.activeStudentId)" class="relative group shrink-0" title="Bấm để đổi ảnh đại diện">
+          <img id="heroAvatarImg" src="/images/pets/robot.jpg" alt="Ảnh đại diện" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 border-sky-400 shadow-sm bg-white group-hover:scale-105 transition-transform" />
+          <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-slate-300 text-[10px] flex items-center justify-center shadow-sm">✏️</span>
+        </button>
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="heroClassBadge" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-sky-600 text-white">LỚP 5E1</span>
@@ -132,7 +137,7 @@
   <main id="mainContent" class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex-1"></main>
 
   <!-- Parent Corner Modal (PIN Protected) -->
-  <div id="parentModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
+  <div id="parentModal" class="fixed inset-0 z-[75] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
     <div class="bg-white border-2 border-slate-300 rounded-3xl max-w-5xl w-full max-h-[93vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="bg-slate-800 text-white px-5 py-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -166,7 +171,7 @@
           <button onclick="switchParentTab('sharedGoalMgmt')" data-ptab="sharedGoalMgmt" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">🤝 Mục Tiêu Chung</button>
           <button onclick="switchParentTab('piggyControl')" data-ptab="piggyControl" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">🐷 Heo Đất</button>
           <button onclick="switchParentTab('rewardsMgmt')" data-ptab="rewardsMgmt" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">🎁 Quà Thưởng</button>
-          <button onclick="switchParentTab('profilesMgmt')" data-ptab="profilesMgmt" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">👧👦 Hồ Sơ 2 Con</button>
+          <button onclick="switchParentTab('profilesMgmt')" data-ptab="profilesMgmt" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">👧👦 Hồ Sơ Các Con</button>
           <button onclick="switchParentTab('examUpload')" data-ptab="examUpload" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">📥 Nạp Đề Mới</button>
           <button onclick="switchParentTab('settings')" data-ptab="settings" class="ptab-btn px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-white border border-slate-300 text-slate-700">⚙️ Cấu Hình & PIN</button>
         </div>

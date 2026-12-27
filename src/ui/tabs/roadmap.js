@@ -44,8 +44,13 @@ function renderInteractiveCommaWidget() {
   `;
 }
 
+function getCurriculumForStudent(st) {
+  if (CURRICULUM_DATA[st.id]) return CURRICULUM_DATA[st.id];
+  return Number(st.grade) <= 2 ? CURRICULUM_DATA.vy : CURRICULUM_DATA.thinh;
+}
+
 export function renderRoadmapTab(st, helpers) {
-  const data = CURRICULUM_DATA[st.id];
+  const data = getCurriculumForStudent(st);
   const dayOfWeek = new Date().getDay();
   const tt = data.timetable[dayOfWeek] || data.timetable[1];
 
@@ -227,7 +232,7 @@ export function registerRoadmapActions({ getActiveStudent, markDailyTaskComplete
 
   window.playLectureMedia = () => {
     const st = getActiveStudent();
-    const data = CURRICULUM_DATA[st.id];
+    const data = getCurriculumForStudent(st);
     const filteredTopics = topicFilterSubject === 'ALL'
       ? data.topics
       : data.topics.filter(t => t.subject.toLowerCase().includes(topicFilterSubject.toLowerCase()));

@@ -231,3 +231,65 @@ export function speakText(rawText, lang = 'vi', onEndCallback = null, audioUrl =
     }
   }
 }
+
+export function speakWithVoiceStyle(rawText, voiceStyle = 'south_female', onStart = null, onEnd = null) {
+  stopAllSpeech();
+  const isEn = voiceStyle === 'english';
+  const text = isEn ? String(rawText || '') : normalizeVietnameseMathSpeech(rawText);
+  if (!text.trim()) {
+    if (onEnd) onEnd();
+    return;
+  }
+
+  if (!('speechSynthesis' in window)) {
+    if (onStart) onStart();
+    playGoogleTTSFallback(text, isEn ? 'en-US' : 'vi', onEnd);
+    return;
+  }
+
+  loadBrowserVoices();
+  const utterance = new SpeechSynthesisUtterance(text);
+  if (isEn) {
+    utterance.lang = 'en-US';
+    utterance.rate = 0.94;
+    utterance.pitch = 1.05;
+    const enVoice = cachedVoices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Jenny')))
+      || cachedVoices.find(v => v.lang.startsWith('en'));
+    if (enVoice) utterance.voice = enVoice;
+  } else {
+    utterance.lang = 'vi-VN';
+    const viVoices = cachedVoices.filter(v => v.lang.toLowerCase().includes('vi'));
+    if (voiceStyle === 'north_female') {
+      utterance.rate = 0.98;
+      utterance.pitch = 1.0;
+      const northV = viVoices.find(v => /an|minh|north|bắc/i.test(v.name)) || viVoices[0];
+      if (northV) utterance.voice = northV;
+    } else if (voiceStyle === 'pet_cute') {
+      utterance.rate = 1.1;
+      utterance.pitch = 1.38;
+      const cuteV = viVoices.find(v => /hoaimy|linh|mai|southern|nam|google/i.test(v.name)) || viVoices[0];
+      if (cuteV) utterance.voice = cuteV;
+    } else {
+      // south_female default
+      utterance.rate = 0.96;
+      utterance.pitch = 1.08;
+      const southV = viVoices.find(v => /hoaimy|linh|mai|southern|nam|google/i.test(v.name)) || viVoices[0];
+      if (southV) utterance.voice = southV;
+    }
+  }
+
+  let ended = false;
+  const finish = () => {
+    if (ended) return;
+    ended = true;
+    if (onEnd) onEnd();
+  };
+  utterance.onstart = () => { if (onStart) onStart(); };
+  utterance.onend = finish;
+  utterance.onerror = () => {
+    if (onStart) onStart();
+    playGoogleTTSFallback(text, isEn ? 'en-US' : 'vi', finish);
+  };
+  if (onStart) onStart();
+  window.speechSynthesis.speak(utterance);
+}

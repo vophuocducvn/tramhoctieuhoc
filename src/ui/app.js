@@ -17,6 +17,8 @@ import { registerHabitsPiggyActions } from './tabs/habitsPiggy.js';
 import { registerCompareActions } from './tabs/compare.js';
 import { registerRewardsActions } from './tabs/rewards.js';
 import { registerParentActions } from './parentModal.js';
+import { renderProfileGate, getStudentAvatarSrc, registerProfileGateActions } from './profileGate.js';
+import { renderPetAssistant, registerPetAssistantActions } from './petAssistant.js';
 
 window.appState = createInitialAppState();
 loadLocalBackup();
@@ -24,9 +26,11 @@ window.playSound = playSound;
 window.speakText = speakText;
 window.showToast = showToast;
 window.saveStateToCloud = saveStateToCloud;
+window.getActivePracticeSession = getPracticeSession;
 
 export function getActiveStudent() {
-  return window.appState.profiles[window.appState.activeStudentId] || window.appState.profiles.thinh;
+  const profiles = window.appState.profiles || {};
+  return profiles[window.appState.activeStudentId] || profiles.thinh || Object.values(profiles)[0];
 }
 
 export function markDailyTaskCompleted(taskKey) {
@@ -65,34 +69,26 @@ export function markDailyTaskCompleted(taskKey) {
 }
 
 export function renderAll() {
+  renderProfileGate();
+
   const st = getActiveStudent();
-  const thinh = window.appState.profiles.thinh;
-  const vy = window.appState.profiles.vy;
-  const thinhVis = getStudentCompanionVisual(thinh);
-  const vyVis = getStudentCompanionVisual(vy);
+  if (!st) return;
   const activeVis = getStudentCompanionVisual(st);
+  const avatarSrc = getStudentAvatarSrc(st);
+  const isRose = (st.themeColor || (st.id === 'vy' ? 'rose' : 'sky')) === 'rose';
 
-  // Header Siblings
-  const imgThinh = document.getElementById('hdrAvatarImgThinh');
-  if (imgThinh) imgThinh.src = thinhVis.imageUrl;
-  document.getElementById('hdrNameThinh').textContent = thinh.name;
-  document.getElementById('hdrClassThinh').textContent = thinh.className;
-  document.getElementById('headerStarsThinh').textContent = thinh.stars;
-
-  const imgVy = document.getElementById('hdrAvatarImgVy');
-  if (imgVy) imgVy.src = vyVis.imageUrl;
-  document.getElementById('hdrNameVy').textContent = vy.name;
-  document.getElementById('hdrClassVy').textContent = vy.className;
-  document.getElementById('headerStarsVy').textContent = vy.stars;
-
-  const btnThinh = document.getElementById('btnProfileThinh');
-  const btnVy = document.getElementById('btnProfileVy');
-  if (st.id === 'thinh') {
-    btnThinh.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-sky-600 text-white shadow';
-    btnVy.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all text-slate-700 hover:bg-white';
-  } else {
-    btnVy.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-rose-600 text-white shadow';
-    btnThinh.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all text-slate-700 hover:bg-white';
+  // Dynamic Active Student Header Switcher
+  const hdrImg = document.getElementById('hdrAvatarImgActive');
+  if (hdrImg) hdrImg.src = avatarSrc;
+  const hdrName = document.getElementById('hdrNameActive');
+  if (hdrName) hdrName.textContent = st.name;
+  const hdrClass = document.getElementById('hdrClassActive');
+  if (hdrClass) hdrClass.textContent = st.className;
+  const hdrStars = document.getElementById('headerStarsActive');
+  if (hdrStars) hdrStars.textContent = st.stars;
+  const hdrBtn = document.getElementById('hdrActiveProfileBtn');
+  if (hdrBtn) {
+    hdrBtn.className = `flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all ${isRose ? 'bg-rose-600' : 'bg-sky-600'} text-white shadow`;
   }
 
   document.getElementById('activeStarsDisplay').textContent = st.stars;
@@ -124,7 +120,7 @@ export function renderAll() {
   document.querySelectorAll('#mainNavBar .nav-pill').forEach(btn => {
     const tab = btn.getAttribute('data-tab');
     if (tab === activeNavKey) {
-      btn.className = `nav-pill w-full text-center flex items-center justify-center gap-2 ${st.id === 'thinh' ? 'active-thinh' : 'active-vy'}`;
+      btn.className = `nav-pill w-full text-center flex items-center justify-center gap-2 ${isRose ? 'active-vy' : 'active-thinh'}`;
     } else {
       btn.className = 'nav-pill w-full text-center flex items-center justify-center gap-2 inactive';
     }
@@ -133,7 +129,7 @@ export function renderAll() {
   document.querySelectorAll('#mobileBottomNav .mnav-pill').forEach(btn => {
     const tab = btn.getAttribute('data-mtab');
     if (tab === activeNavKey) {
-      btn.className = `mnav-pill flex flex-col items-center justify-center py-1.5 rounded-xl font-black text-xs ${st.id === 'thinh' ? 'bg-sky-600 text-white shadow' : 'bg-rose-600 text-white shadow'}`;
+      btn.className = `mnav-pill flex flex-col items-center justify-center py-1.5 rounded-xl font-black text-xs ${isRose ? 'bg-rose-600' : 'bg-sky-600'} text-white shadow`;
     } else {
       btn.className = 'mnav-pill flex flex-col items-center justify-center py-1.5 rounded-xl font-black text-xs text-slate-600 hover:bg-slate-100';
     }
@@ -141,9 +137,9 @@ export function renderAll() {
 
   // Compact Hero Strip
   const heroBanner = document.getElementById('heroBanner');
-  heroBanner.className = `notebook-card px-4 py-3 bg-gradient-to-r ${st.id === 'thinh' ? 'from-sky-50 via-white to-indigo-50 border-sky-300' : 'from-rose-50 via-white to-amber-50 border-rose-300'} flex flex-wrap items-center justify-between gap-3`;
+  heroBanner.className = `notebook-card px-4 py-3 bg-gradient-to-r ${isRose ? 'from-rose-50 via-white to-amber-50 border-rose-300' : 'from-sky-50 via-white to-indigo-50 border-sky-300'} flex flex-wrap items-center justify-between gap-3`;
   const heroImg = document.getElementById('heroAvatarImg');
-  if (heroImg) heroImg.src = activeVis.imageUrl;
+  if (heroImg) heroImg.src = avatarSrc;
   document.getElementById('heroCompLevelBadge').textContent = `Cấp ${activeVis.unlockedLvl}`;
   document.getElementById('heroClassBadge').textContent = `LỚP ${st.className}`;
   document.getElementById('heroStreak').textContent = st.streak;
@@ -160,6 +156,7 @@ export function renderAll() {
       window.appState.activeTab = 'roadmap';
       main.innerHTML = renderRoadmapTab(st);
   }
+  renderPetAssistant();
 }
 
 export function initApp() {
@@ -175,9 +172,10 @@ export function initApp() {
     if (ps && !ps.submitted) cancelPracticeSession(true);
     stopLectureMedia();
     window.appState.activeStudentId = studentId;
+    window.appState.profileSelected = true;
     renderAll();
     const st = getActiveStudent();
-    showToast(`Đã chuyển sang góc học tập của ${st.name} (Lớp ${st.className})`, studentId === 'thinh' ? 'sky' : 'rose');
+    showToast(`Đã chuyển sang góc học tập của ${st.name} (Lớp ${st.className})`, st.themeColor || 'sky');
   };
 
   window.switchTab = (tabName) => {
@@ -188,6 +186,8 @@ export function initApp() {
     renderAll();
   };
 
+  registerProfileGateActions(deps);
+  registerPetAssistantActions(deps);
   registerRoadmapActions(deps);
   registerExamBankActions({
     launchTimedQuiz: (subject, title, qs, mins, bonus, isWrong, extra) => launchTimedQuiz(subject, title, qs, mins, bonus, isWrong, extra, deps),

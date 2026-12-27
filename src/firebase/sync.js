@@ -25,37 +25,48 @@ const firebaseConfig = {
 
 let db = null;
 let familyDocRef = null;
-let studentDocRefs = { thinh: null, vy: null };
+let studentDocRefs = {};
+let activeStudentListeners = new Set();
 let isRemoteUpdating = false;
 let onStateUpdateCallback = null;
+
+function getStudentDocRef(studentId) {
+  if (!db || !studentId) return null;
+  if (!studentDocRefs[studentId]) {
+    studentDocRefs[studentId] = doc(db, 'families', 'gia_dinh_duc_vo', 'students', studentId);
+  }
+  return studentDocRefs[studentId];
+}
 
 try {
   const app = initializeApp(firebaseConfig);
   db = getFirestore(app);
   familyDocRef = doc(db, 'families', 'gia_dinh_duc_vo');
-  studentDocRefs = {
-    thinh: doc(db, 'families', 'gia_dinh_duc_vo', 'students', 'thinh'),
-    vy: doc(db, 'families', 'gia_dinh_duc_vo', 'students', 'vy')
-  };
+  getStudentDocRef('thinh');
+  getStudentDocRef('vy');
 } catch (e) {
   console.error('Firebase init error:', e);
 }
 
-export function createDefaultStudent(id, name, age, className, grade, school, companionId) {
+export function createDefaultStudent(id, name, age, className, grade, school, companionId = 'robot', themeColor = '') {
   const todayStr = getLocalDateStr();
+  const isLegacyThinh = id === 'thinh';
+  const isLegacyVy = id === 'vy';
   return {
     id,
     name,
-    age,
-    className,
-    grade,
-    school,
-    stars: id === 'thinh' ? 28 : 10,
-    streak: id === 'thinh' ? 2 : 1,
+    age: Number(age) || (Number(grade) + 5) || 8,
+    className: className || `${grade || 5}A1`,
+    grade: Number(grade) || 5,
+    school: school || 'Trường Tiểu học Cái Khế',
+    themeColor: themeColor || (isLegacyVy ? 'rose' : 'sky'),
+    avatarUrl: '',
+    stars: isLegacyThinh ? 28 : isLegacyVy ? 10 : 5,
+    streak: isLegacyThinh ? 2 : isLegacyVy ? 1 : 0,
     freezes: 2,
     lastActiveDate: todayStr,
     lastStreakDate: '',
-    companionId,
+    companionId: companionId || 'robot',
     companionLevels: {
       robot: 1,
       monkey: 1,
@@ -78,25 +89,29 @@ export function createDefaultStudent(id, name, age, className, grade, school, co
     starLogs: [
       {
         id: 'init_' + id,
-        delta: id === 'thinh' ? 28 : 10,
-        reason: id === 'thinh' ? 'Bảo toàn số Sao tích lũy hiện có' : 'Sao khởi đầu năm học mới Lớp 1A8',
+        delta: isLegacyThinh ? 28 : isLegacyVy ? 10 : 5,
+        reason: isLegacyThinh
+          ? 'Bảo toàn số Sao tích lũy hiện có'
+          : isLegacyVy
+          ? 'Sao khởi đầu năm học mới Lớp 1A8'
+          : `Sao chào mừng hồ sơ mới (${className || `Lớp ${grade}`})`,
         date: new Date().toLocaleDateString('vi-VN'),
         by: 'Hệ thống'
       }
     ],
-    piggyBalance: id === 'thinh' ? 200000 : 150000,
-    piggyGoal: id === 'thinh' ? 'Mua bộ lắp ráp Kỹ thuật STEM' : 'Mua bộ bút màu vẽ sáng tạo',
-    piggyLogs: [
+    piggyBalance: isLegacyThinh ? 200000 : isLegacyVy ? 150000 : 0,
+    piggyGoal: isLegacyThinh ? 'Mua bộ lắp ráp Kỹ thuật STEM' : isLegacyVy ? 'Mua bộ bút màu vẽ sáng tạo' : 'Mục tiêu tiết kiệm của bé',
+    piggyLogs: (isLegacyThinh || isLegacyVy) ? [
       {
         id: 'pinit_' + id,
         type: 'deposit',
-        amount: id === 'thinh' ? 200000 : 150000,
+        amount: isLegacyThinh ? 200000 : 150000,
         source: 'Tiền lì xì đầu năm',
         note: 'Số dư ban đầu ba mẹ giữ hộ',
         status: 'approved',
         date: new Date().toLocaleDateString('vi-VN')
       }
-    ],
+    ] : [],
     redeemedRewards: []
   };
 }
@@ -104,10 +119,15 @@ export function createDefaultStudent(id, name, age, className, grade, school, co
 export function createInitialAppState() {
   return {
     activeStudentId: 'thinh',
+    profileSelected: false,
     activeTab: 'roadmap',
     parentPinHash: '', // Sẽ được khởi tạo mặc định nếu chưa có trên Cloud
-    legacyParentPin: '1234',
+    legacyParentPin: '1990',
     voiceRegion: 'south',
+    petVoiceStyle: 'south_female',
+    petAutoSpeak: true,
+    geminiApiKey: '',
+    studentIds: ['thinh', 'vy'],
     subjectConfig: {
       'Toán': { count: 4, minutes: 6 },
       'Tiếng Việt': { count: 4, minutes: 5 },
@@ -118,8 +138,8 @@ export function createInitialAppState() {
       'Công nghệ': { count: 4, minutes: 5 }
     },
     profiles: {
-      thinh: createDefaultStudent('thinh', 'Võ Phước Thịnh', 10, '5E1', 5, 'Trường Tiểu học Cái Khế', 'robot'),
-      vy: createDefaultStudent('vy', 'Võ Ái Vy', 6, '1A8', 1, 'Trường Tiểu học Cái Khế', 'horse')
+      thinh: createDefaultStudent('thinh', 'Võ Phước Thịnh', 10, '5E1', 5, 'Trường Tiểu học Cái Khế', 'robot', 'sky'),
+      vy: createDefaultStudent('vy', 'Võ Ái Vy', 6, '1A8', 1, 'Trường Tiểu học Cái Khế', 'horse', 'rose')
     },
     rewardsCatalog: DEFAULT_REWARDS,
     sharedGoal: {
@@ -190,10 +210,21 @@ export function evaluateDailyStreak(student) {
 
 function mergeStudentSafely(studentId, data) {
   if (!data) return;
-  const current = window.appState.profiles[studentId];
+  const fallback = createDefaultStudent(
+    studentId,
+    data.name || 'Học sinh',
+    data.age || 8,
+    data.className || '1A1',
+    data.grade || 1,
+    data.school || 'Trường Tiểu học Cái Khế',
+    data.companionId || 'robot',
+    data.themeColor || 'sky'
+  );
+  const current = window.appState.profiles[studentId] || fallback;
   window.appState.profiles[studentId] = {
     ...current,
     ...data,
+    id: studentId,
     companionLevels: {
       ...(current.companionLevels || {}),
       ...(data.companionLevels || {})
@@ -209,6 +240,9 @@ function mergeStudentSafely(studentId, data) {
     piggyLogs: Array.isArray(data.piggyLogs) ? data.piggyLogs : (current.piggyLogs || []),
     redeemedRewards: Array.isArray(data.redeemedRewards) ? data.redeemedRewards : (current.redeemedRewards || [])
   };
+  if (!window.appState.studentIds.includes(studentId)) {
+    window.appState.studentIds.push(studentId);
+  }
 }
 
 function mergeFamilyConfigSafely(data) {
@@ -216,6 +250,13 @@ function mergeFamilyConfigSafely(data) {
   if (data.parentPinHash) window.appState.parentPinHash = data.parentPinHash;
   if (data.parentPin) window.appState.legacyParentPin = data.parentPin;
   if (data.voiceRegion) window.appState.voiceRegion = data.voiceRegion;
+  if (data.petVoiceStyle) window.appState.petVoiceStyle = data.petVoiceStyle;
+  if (typeof data.petAutoSpeak === 'boolean') window.appState.petAutoSpeak = data.petAutoSpeak;
+  if (typeof data.geminiApiKey === 'string') window.appState.geminiApiKey = data.geminiApiKey;
+  if (Array.isArray(data.studentIds) && data.studentIds.length > 0) {
+    const merged = Array.from(new Set([...data.studentIds]));
+    window.appState.studentIds = merged;
+  }
   if (data.subjectConfig) window.appState.subjectConfig = { ...window.appState.subjectConfig, ...data.subjectConfig };
   if (Array.isArray(data.rewardsCatalog) && data.rewardsCatalog.length > 0) window.appState.rewardsCatalog = data.rewardsCatalog;
   if (data.sharedGoal) window.appState.sharedGoal = { ...window.appState.sharedGoal, ...data.sharedGoal };
@@ -231,6 +272,10 @@ export function saveLocalBackup() {
       activeStudentId: st.activeStudentId,
       parentPinHash: st.parentPinHash || '',
       voiceRegion: st.voiceRegion,
+      petVoiceStyle: st.petVoiceStyle,
+      petAutoSpeak: st.petAutoSpeak,
+      geminiApiKey: st.geminiApiKey || '',
+      studentIds: st.studentIds || Object.keys(st.profiles),
       subjectConfig: st.subjectConfig,
       rewardsCatalog: st.rewardsCatalog,
       sharedGoal: st.sharedGoal,
@@ -249,16 +294,22 @@ export function loadLocalBackup() {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return;
     mergeFamilyConfigSafely(parsed);
-    if (parsed.profiles?.thinh) mergeStudentSafely('thinh', parsed.profiles.thinh);
-    if (parsed.profiles?.vy) mergeStudentSafely('vy', parsed.profiles.vy);
+    if (parsed.profiles && typeof parsed.profiles === 'object') {
+      Object.entries(parsed.profiles).forEach(([sid, pData]) => {
+        mergeStudentSafely(sid, pData);
+      });
+    }
+    if (parsed.activeStudentId && window.appState.profiles[parsed.activeStudentId]) {
+      window.appState.activeStudentId = parsed.activeStudentId;
+    }
   } catch (e) {}
 }
 
 // Lưu riêng dữ liệu của 1 bé lên subcollection students/{studentId} -> Không bao giờ ghi đè bé kia!
 export async function saveStudentToCloud(studentId) {
   saveLocalBackup();
-  const ref = studentDocRefs[studentId];
-  if (!ref || isRemoteUpdating) return;
+  const ref = getStudentDocRef(studentId);
+  if (!ref || isRemoteUpdating || !window.appState.profiles[studentId]) return;
   try {
     const payload = JSON.parse(JSON.stringify(window.appState.profiles[studentId]));
     payload.stars = Math.max(0, Number(payload.stars) || 0);
@@ -284,6 +335,10 @@ export async function saveFamilyConfigToCloud() {
     const st = window.appState;
     const payload = {
       voiceRegion: st.voiceRegion || 'south',
+      petVoiceStyle: st.petVoiceStyle || 'south_female',
+      petAutoSpeak: st.petAutoSpeak !== false,
+      geminiApiKey: st.geminiApiKey || '',
+      studentIds: st.studentIds || Object.keys(st.profiles),
       subjectConfig: st.subjectConfig,
       rewardsCatalog: st.rewardsCatalog,
       sharedGoal: st.sharedGoal,
@@ -307,7 +362,9 @@ export async function saveStateToCloud(options = {}) {
   if (isRemoteUpdating) return;
   const tasks = [];
   if (bothStudents) {
-    tasks.push(saveStudentToCloud('thinh'), saveStudentToCloud('vy'));
+    Object.keys(window.appState.profiles).forEach(sid => {
+      tasks.push(saveStudentToCloud(sid));
+    });
   } else if (studentId) {
     tasks.push(saveStudentToCloud(studentId));
   }
@@ -322,20 +379,17 @@ export async function verifyAndMigratePin(enteredPin) {
   if (window.appState.parentPinHash) {
     return enteredHash === window.appState.parentPinHash;
   }
-  // Fallback legacy plain-text PIN (ví dụ 1990 hoặc 1234) -> Tự động nâng cấp lên SHA-256 hash
-  const legacyPin = window.appState.legacyParentPin || '1234';
+  // Fallback legacy plain-text PIN (ví dụ 1990) -> Tự động nâng cấp lên SHA-256 hash
+  const legacyPin = window.appState.legacyParentPin || '1990';
   if (String(enteredPin).trim() === String(legacyPin).trim()) {
     window.appState.parentPinHash = enteredHash;
     delete window.appState.legacyParentPin;
+    saveLocalBackup();
     if (familyDocRef) {
-      try {
-        await updateDoc(familyDocRef, {
-          parentPinHash: enteredHash,
-          parentPin: deleteField()
-        });
-      } catch (e) {
-        await saveFamilyConfigToCloud();
-      }
+      updateDoc(familyDocRef, {
+        parentPinHash: enteredHash,
+        parentPin: deleteField()
+      }).catch(() => saveFamilyConfigToCloud());
     }
     return true;
   }
@@ -346,7 +400,50 @@ export async function updateParentPin(newPin) {
   const newHash = await hashPin(newPin);
   window.appState.parentPinHash = newHash;
   delete window.appState.legacyParentPin;
+  saveLocalBackup();
+  saveFamilyConfigToCloud();
+}
+
+function attachStudentListener(studentId, markSynced) {
+  const ref = getStudentDocRef(studentId);
+  if (!ref || activeStudentListeners.has(studentId)) return;
+  activeStudentListeners.add(studentId);
+  onSnapshot(ref, (snap) => {
+    if (snap.exists()) {
+      isRemoteUpdating = true;
+      mergeStudentSafely(studentId, snap.data());
+      saveLocalBackup();
+      if (markSynced) markSynced();
+      if (onStateUpdateCallback) onStateUpdateCallback();
+      isRemoteUpdating = false;
+    }
+  });
+}
+
+export async function addStudentProfile({ name, age, className, grade, school, companionId = 'robot', themeColor = 'indigo' }) {
+  const cleanName = String(name || '').trim();
+  if (!cleanName) return null;
+  const id = 'stu_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+  const student = createDefaultStudent(id, cleanName, age, className, grade, school, companionId, themeColor);
+  window.appState.profiles[id] = student;
+  if (!window.appState.studentIds.includes(id)) {
+    window.appState.studentIds.push(id);
+  }
+  saveLocalBackup();
+  attachStudentListener(id);
+  saveStateToCloud({ studentId: id, includeFamily: true });
+  return student;
+}
+
+export async function deleteStudentProfile(studentId) {
+  if (!studentId || studentId === 'thinh' || studentId === 'vy') return false;
+  delete window.appState.profiles[studentId];
+  window.appState.studentIds = (window.appState.studentIds || []).filter(id => id !== studentId);
+  if (window.appState.activeStudentId === studentId) {
+    window.appState.activeStudentId = window.appState.studentIds[0] || 'thinh';
+  }
   await saveFamilyConfigToCloud();
+  return true;
 }
 
 export async function initCloudSync(onRender) {
@@ -356,35 +453,17 @@ export async function initCloudSync(onRender) {
 
   if (!familyDocRef) {
     if (indicator) indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Offline`;
-    evaluateDailyStreak(window.appState.profiles.thinh);
-    evaluateDailyStreak(window.appState.profiles.vy);
+    Object.values(window.appState.profiles).forEach(st => evaluateDailyStreak(st));
     saveLocalBackup();
     onRender();
     return;
   }
 
   try {
-    const [famSnap, thinhSnap, vySnap] = await Promise.all([
-      getDoc(familyDocRef),
-      getDoc(studentDocRefs.thinh),
-      getDoc(studentDocRefs.vy)
-    ]);
-
+    const famSnap = await getDoc(familyDocRef);
     const famData = famSnap.exists() ? famSnap.data() : null;
     if (famData) {
       mergeFamilyConfigSafely(famData);
-      // Chuyển đổi dữ liệu legacy nếu subcollection students chưa có
-      if (!thinhSnap.exists() && famData.profiles?.thinh) {
-        mergeStudentSafely('thinh', famData.profiles.thinh);
-      } else if (!thinhSnap.exists() && typeof famData.stars === 'number') {
-        window.appState.profiles.thinh.stars = famData.stars;
-        if (typeof famData.streak === 'number') window.appState.profiles.thinh.streak = Math.max(2, famData.streak);
-        if (typeof famData.freezes === 'number') window.appState.profiles.thinh.freezes = famData.freezes;
-      }
-      if (!vySnap.exists() && famData.profiles?.vy) {
-        mergeStudentSafely('vy', famData.profiles.vy);
-      }
-      // Tự động hash nếu cloud vẫn còn parentPin plain-text và chưa có parentPinHash
       if (!famData.parentPinHash && famData.parentPin) {
         window.appState.parentPinHash = await hashPin(famData.parentPin);
         try {
@@ -396,33 +475,58 @@ export async function initCloudSync(onRender) {
       }
     }
 
-    if (thinhSnap.exists()) mergeStudentSafely('thinh', thinhSnap.data());
-    if (vySnap.exists()) mergeStudentSafely('vy', vySnap.data());
+    const allIds = Array.from(new Set(['thinh', 'vy', ...(window.appState.studentIds || [])]));
+    window.appState.studentIds = allIds;
+
+    const studentSnaps = await Promise.all(allIds.map(id => getDoc(getStudentDocRef(id))));
+    for (let i = 0; i < allIds.length; i++) {
+      const sid = allIds[i];
+      const snap = studentSnaps[i];
+      if (snap.exists()) {
+        mergeStudentSafely(sid, snap.data());
+      } else if (famData?.profiles?.[sid]) {
+        mergeStudentSafely(sid, famData.profiles[sid]);
+      } else if (sid === 'thinh' && famData && typeof famData.stars === 'number') {
+        window.appState.profiles.thinh.stars = famData.stars;
+        if (typeof famData.streak === 'number') window.appState.profiles.thinh.streak = Math.max(2, famData.streak);
+        if (typeof famData.freezes === 'number') window.appState.profiles.thinh.freezes = famData.freezes;
+      }
+    }
 
     if (!window.appState.parentPinHash) {
       window.appState.parentPinHash = await hashPin(window.appState.legacyParentPin || '1234');
     }
 
-    const thinhStreakChanged = evaluateDailyStreak(window.appState.profiles.thinh);
-    const vyStreakChanged = evaluateDailyStreak(window.appState.profiles.vy);
+    for (let i = 0; i < allIds.length; i++) {
+      const sid = allIds[i];
+      const snap = studentSnaps[i];
+      const st = window.appState.profiles[sid];
+      if (!st) continue;
+      const streakChanged = evaluateDailyStreak(st);
+      if (!snap.exists() || streakChanged) {
+        await saveStudentToCloud(sid);
+      }
+    }
 
-    // Khởi tạo subcollection hoặc lưu thay đổi streak/freeze nếu có
-    if (!thinhSnap.exists() || thinhStreakChanged) await saveStudentToCloud('thinh');
-    if (!vySnap.exists() || vyStreakChanged) await saveStudentToCloud('vy');
     if (!famSnap.exists()) await saveFamilyConfigToCloud();
     saveLocalBackup();
 
     const markSynced = () => {
       if (!indicator) return;
+      const count = Object.keys(window.appState.profiles).length;
       indicator.className = 'inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
-      indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Đã đồng bộ Cloud (Tách 2 bé)`;
+      indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Cloud (${count} bé)`;
     };
 
-    // Lắng nghe độc lập 3 document: family config + student thinh + student vy
     onSnapshot(familyDocRef, (snap) => {
       if (snap.exists()) {
         isRemoteUpdating = true;
         mergeFamilyConfigSafely(snap.data());
+        (window.appState.studentIds || []).forEach(sid => {
+          if (!activeStudentListeners.has(sid)) {
+            attachStudentListener(sid, markSynced);
+          }
+        });
         saveLocalBackup();
         markSynced();
         if (onStateUpdateCallback) onStateUpdateCallback();
@@ -432,35 +536,14 @@ export async function initCloudSync(onRender) {
       if (indicator) indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Lưu cục bộ`;
     });
 
-    onSnapshot(studentDocRefs.thinh, (snap) => {
-      if (snap.exists()) {
-        isRemoteUpdating = true;
-        mergeStudentSafely('thinh', snap.data());
-        saveLocalBackup();
-        markSynced();
-        if (onStateUpdateCallback) onStateUpdateCallback();
-        isRemoteUpdating = false;
-      }
-    });
-
-    onSnapshot(studentDocRefs.vy, (snap) => {
-      if (snap.exists()) {
-        isRemoteUpdating = true;
-        mergeStudentSafely('vy', snap.data());
-        saveLocalBackup();
-        markSynced();
-        if (onStateUpdateCallback) onStateUpdateCallback();
-        isRemoteUpdating = false;
-      }
-    });
+    allIds.forEach(sid => attachStudentListener(sid, markSynced));
 
     markSynced();
     onRender();
   } catch (e) {
     console.warn('Cloud init fallback:', e);
     if (indicator) indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Lưu cục bộ`;
-    evaluateDailyStreak(window.appState.profiles.thinh);
-    evaluateDailyStreak(window.appState.profiles.vy);
+    Object.values(window.appState.profiles).forEach(st => evaluateDailyStreak(st));
     saveLocalBackup();
     onRender();
   }

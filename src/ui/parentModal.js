@@ -1,5 +1,5 @@
 import { showToast, escapeHtml } from '../utils/helpers.js';
-import { saveStateToCloud, verifyAndMigratePin, updateParentPin } from '../firebase/sync.js';
+import { saveStateToCloud, verifyAndMigratePin, updateParentPin, addStudentProfile, deleteStudentProfile } from '../firebase/sync.js';
 
 let activeParentTab = 'approvals';
 
@@ -17,11 +17,10 @@ export function renderParentTab() {
 
   const container = document.getElementById('parentTabContent');
   if (!container) return;
+  const allStudents = Object.values(window.appState.profiles || {});
 
   if (activeParentTab === 'approvals') {
     const list = window.appState.pendingApprovals || [];
-    const thinh = window.appState.profiles.thinh;
-    const vy = window.appState.profiles.vy;
     const rewards = window.appState.rewardsCatalog || [];
     const defaultCost = rewards[0]?.cost || 10;
 
@@ -34,7 +33,7 @@ export function renderParentTab() {
           ` : `
             <div class="space-y-3">
               ${list.map(item => {
-                const child = window.appState.profiles[item.studentId];
+                const child = window.appState.profiles[item.studentId] || { name: item.studentId };
                 const isPiggy = item.category === 'piggy';
                 const isReward = item.category === 'reward';
                 const desc = isPiggy
@@ -50,7 +49,7 @@ export function renderParentTab() {
                 return `
                   <div class="p-4 rounded-2xl border-2 ${isReward ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200 bg-slate-50'} flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${item.studentId === 'thinh' ? 'bg-sky-600 text-white' : 'bg-rose-600 text-white'}">${child.name}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${item.studentId === 'vy' ? 'bg-rose-600' : 'bg-sky-600'} text-white">${escapeHtml(child.name)}</span>
                       <span class="text-xs font-bold text-slate-500 ml-2">${item.createdAt}</span>
                       <div class="font-black text-sm sm:text-base text-slate-800 mt-1">${desc}</div>
                     </div>
@@ -76,8 +75,7 @@ export function renderParentTab() {
             <div>
               <label class="block text-xs font-black text-slate-600 uppercase mb-1">Chọn bé</label>
               <select id="pDirectRewChild" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold bg-white text-sm">
-                <option value="thinh">🚀 ${thinh.name} (${thinh.stars} ⭐)</option>
-                <option value="vy">🦄 ${vy.name} (${vy.stars} ⭐)</option>
+                ${allStudents.map(p => `<option value="${p.id}">${p.name} (${p.stars} ⭐)</option>`).join('')}
               </select>
             </div>
             <div class="sm:col-span-2">
@@ -102,21 +100,19 @@ export function renderParentTab() {
   }
 
   else if (activeParentTab === 'examHistory') {
-    const thinh = window.appState.profiles.thinh;
-    const vy = window.appState.profiles.vy;
     container.innerHTML = `
       <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-5">
         <div>
-          <h4 class="text-lg font-black text-slate-800">📊 Bảng Điểm & Lịch Sử Thi Thử Của 2 Con</h4>
+          <h4 class="text-lg font-black text-slate-800">📊 Bảng Điểm & Lịch Sử Thi Thử Của Các Con</h4>
           <p class="text-xs font-bold text-slate-500">Theo dõi chi tiết từng đề thi, số câu đúng và thời gian làm bài của từng bé.</p>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          ${[thinh, vy].map(p => {
+          ${allStudents.map(p => {
             const hist = p.examHistory || [];
             return `
-              <div class="p-4 rounded-2xl border-2 ${p.id === 'thinh' ? 'border-sky-200 bg-sky-50/30' : 'border-rose-200 bg-rose-50/30'} space-y-3">
+              <div class="p-4 rounded-2xl border-2 ${p.id === 'vy' ? 'border-rose-200 bg-rose-50/30' : 'border-sky-200 bg-sky-50/30'} space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="font-black text-base text-slate-800">${p.id === 'thinh' ? '🚀' : '🦄'} ${p.name} (${p.className})</span>
+                  <span class="font-black text-base text-slate-800">🎓 ${escapeHtml(p.name)} (${escapeHtml(p.className)})</span>
                   <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-white border border-slate-300">${hist.length} lần làm bài</span>
                 </div>
                 ${hist.length === 0 ? `
@@ -151,20 +147,17 @@ export function renderParentTab() {
   }
 
   else if (activeParentTab === 'starControl') {
-    const thinh = window.appState.profiles.thinh;
-    const vy = window.appState.profiles.vy;
     container.innerHTML = `
       <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-5">
         <div>
           <h4 class="text-lg font-black text-slate-800">⭐ Cộng Sao Con Ngoan / Trừ Sao Nhắc Nhở Thủ Công</h4>
-          <p class="text-xs font-bold text-slate-500">Số dư hiện tại: <strong>${thinh.name}: ${thinh.stars} ⭐</strong> | <strong>${vy.name}: ${vy.stars} ⭐</strong></p>
+          <p class="text-xs font-bold text-slate-500">Số dư hiện tại: ${allStudents.map(p => `<strong>${escapeHtml(p.name)}: ${p.stars} ⭐</strong>`).join(' | ')}</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-black text-slate-600 uppercase mb-1">1. Chọn bé</label>
             <select id="pStarChild" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold bg-white">
-              <option value="thinh">🚀 ${thinh.name} (${thinh.className})</option>
-              <option value="vy">🦄 ${vy.name} (${vy.className})</option>
+              ${allStudents.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.className)})</option>`).join('')}
             </select>
           </div>
           <div>
@@ -199,7 +192,7 @@ export function renderParentTab() {
     const sg = window.appState.sharedGoal;
     container.innerHTML = `
       <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
-        <h4 class="text-lg font-black text-slate-800">🤝 Thiết Lập Mục Tiêu Chung Đoàn Kết Của Hai Anh Em</h4>
+        <h4 class="text-lg font-black text-slate-800">🤝 Thiết Lập Mục Tiêu Chung Đoàn Kết Của Gia Đình</h4>
         <p class="text-xs font-bold text-slate-500">
           Hiện tại: <strong>Anh Thịnh góp ${sg.thinhContributed || 0} ⭐</strong> + <strong>Em Ái Vy góp ${sg.vyContributed || 0} ⭐</strong> = <strong>${(sg.thinhContributed || 0) + (sg.vyContributed || 0)} / ${sg.targetStars} ⭐</strong>.
         </p>
@@ -221,20 +214,17 @@ export function renderParentTab() {
   }
 
   else if (activeParentTab === 'piggyControl') {
-    const thinh = window.appState.profiles.thinh;
-    const vy = window.appState.profiles.vy;
     container.innerHTML = `
       <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
         <div>
           <h4 class="text-lg font-black text-slate-800">🐷 Điều Chỉnh Thủ Công / Gửi & Rút Tiền Tiết Kiệm Cho Con</h4>
-          <p class="text-xs font-bold text-slate-500 mt-0.5">Số dư hiện tại: <strong>${thinh.name}: ${(thinh.piggyBalance || 0).toLocaleString('vi-VN')}đ</strong> | <strong>${vy.name}: ${(vy.piggyBalance || 0).toLocaleString('vi-VN')}đ</strong></p>
+          <p class="text-xs font-bold text-slate-500 mt-0.5">Số dư hiện tại: ${allStudents.map(p => `<strong>${escapeHtml(p.name)}: ${(p.piggyBalance || 0).toLocaleString('vi-VN')}đ</strong>`).join(' | ')}</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-black text-slate-600 uppercase mb-1">Chọn bé</label>
             <select id="pPiggyChild" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold bg-white">
-              <option value="thinh">${thinh.name} (${(thinh.piggyBalance || 0).toLocaleString('vi-VN')}đ)</option>
-              <option value="vy">${vy.name} (${(vy.piggyBalance || 0).toLocaleString('vi-VN')}đ)</option>
+              ${allStudents.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${(p.piggyBalance || 0).toLocaleString('vi-VN')}đ)</option>`).join('')}
             </select>
           </div>
           <div>
@@ -296,40 +286,105 @@ export function renderParentTab() {
   }
 
   else if (activeParentTab === 'profilesMgmt') {
-    const thinh = window.appState.profiles.thinh;
-    const vy = window.appState.profiles.vy;
     container.innerHTML = `
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-5">
-        <h4 class="text-lg font-black text-slate-800">👧👦 Cập Nhật Thông Tin Hồ Sơ 2 Con</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${[thinh, vy].map(p => `
-            <div class="p-4 rounded-2xl border-2 ${p.id === 'thinh' ? 'border-sky-300 bg-sky-50/40' : 'border-rose-300 bg-rose-50/40'} space-y-3">
-              <div class="font-black text-base text-slate-800">${p.id === 'thinh' ? '🚀 Hồ sơ Bé Lớn' : '🦄 Hồ sơ Bé Nhỏ'}</div>
-              <div>
-                <label class="block text-xs font-black text-slate-600">Họ và tên</label>
-                <input type="text" id="profName_${p.id}" value="${escapeHtml(p.name)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-xs font-black text-slate-600">Lớp học</label>
-                  <input type="text" id="profClass_${p.id}" value="${escapeHtml(p.className)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
-                </div>
-                <div>
-                  <label class="block text-xs font-black text-slate-600">Tuổi</label>
-                  <input type="number" id="profAge_${p.id}" value="${p.age || 10}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-black text-slate-600">Trường học</label>
-                <input type="text" id="profSchool_${p.id}" value="${escapeHtml(p.school)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
-              </div>
-              <div>
-                <label class="block text-xs font-black text-slate-600">Mục tiêu Heo Đất</label>
-                <input type="text" id="profGoal_${p.id}" value="${escapeHtml(p.piggyGoal)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
-              </div>
-              <button onclick="saveStudentProfileEdit('${p.id}')" class="w-full bg-slate-800 text-white font-black py-2 rounded-xl text-xs sm:text-sm">💾 Lưu Hồ Sơ ${p.name}</button>
+      <div class="space-y-5">
+        <div class="bg-white p-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50/30 space-y-4">
+          <div>
+            <h4 class="text-lg font-black text-emerald-900">➕ Tạo Thêm Hồ Sơ Học Sinh Mới</h4>
+            <p class="text-xs font-bold text-slate-600">Thêm hồ sơ cho bé khác trong gia đình và chọn khối lớp tương ứng (Lớp 1 – Lớp 5).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-black text-slate-600">Tên bé *</label>
+              <input type="text" id="newProfName" placeholder="VD: Võ Minh Khang" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
             </div>
-          `).join('')}
+            <div>
+              <label class="block text-xs font-black text-slate-600">Khối lớp *</label>
+              <select id="newProfGrade" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-extrabold text-sm bg-white">
+                <option value="1">Lớp 1</option>
+                <option value="2">Lớp 2</option>
+                <option value="3" selected>Lớp 3</option>
+                <option value="4">Lớp 4</option>
+                <option value="5">Lớp 5</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-600">Tên lớp (VD: 3A2)</label>
+              <input type="text" id="newProfClass" placeholder="VD: 3A2" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-600">Tuổi</label>
+              <input type="number" id="newProfAge" value="8" min="5" max="15" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-600">Thú cưng khởi đầu</label>
+              <select id="newProfPet" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-extrabold text-sm bg-white">
+                <option value="robot">🤖 Robot Thông Minh</option>
+                <option value="monkey">🐒 Khỉ Siêu Nhanh</option>
+                <option value="mouse">🐭 Chuột Nhí Nhảnh</option>
+                <option value="horse">🐴 Ngựa Thần Tốc</option>
+                <option value="skeleton">💀 Hiệp Sĩ Xương</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-600">Màu chủ đề</label>
+              <select id="newProfTheme" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 font-extrabold text-sm bg-white">
+                <option value="sky">🔵 Xanh Dương</option>
+                <option value="rose">🌸 Hồng Phấn</option>
+                <option value="emerald">🟢 Xanh Lá</option>
+                <option value="amber">🟠 Vàng Cam</option>
+                <option value="indigo">🟣 Tím Indigo</option>
+              </select>
+            </div>
+          </div>
+          <button onclick="createNewStudentProfile()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-black px-5 py-2.5 rounded-xl text-sm">
+            ➕ Tạo Hồ Sơ Bé Mới
+          </button>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+          <h4 class="text-lg font-black text-slate-800">👧👦 Danh Sách Hồ Sơ Học Sinh (${allStudents.length} bé)</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${allStudents.map(p => `
+              <div class="p-4 rounded-2xl border-2 ${p.themeColor === 'rose' ? 'border-rose-300 bg-rose-50/40' : 'border-sky-300 bg-sky-50/40'} space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-black text-base text-slate-800">🎓 ${escapeHtml(p.name)}</div>
+                  ${p.id !== 'thinh' && p.id !== 'vy' ? `
+                    <button onclick="removeCustomStudentProfile('${p.id}')" class="text-xs font-black text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg bg-rose-100">🗑 Xóa</button>
+                  ` : ''}
+                </div>
+                <div>
+                  <label class="block text-xs font-black text-slate-600">Họ và tên</label>
+                  <input type="text" id="profName_${p.id}" value="${escapeHtml(p.name)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs font-black text-slate-600">Khối lớp</label>
+                    <select id="profGrade_${p.id}" class="w-full border border-slate-300 rounded-xl px-2 py-2 font-extrabold text-sm bg-white">
+                      ${[1, 2, 3, 4, 5].map(g => `<option value="${g}" ${Number(p.grade) === g ? 'selected' : ''}>Lớp ${g}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-black text-slate-600">Lớp học</label>
+                    <input type="text" id="profClass_${p.id}" value="${escapeHtml(p.className)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-black text-slate-600">Tuổi</label>
+                    <input type="number" id="profAge_${p.id}" value="${p.age || 10}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-black text-slate-600">Trường học</label>
+                  <input type="text" id="profSchool_${p.id}" value="${escapeHtml(p.school)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-black text-slate-600">Mục tiêu Heo Đất</label>
+                  <input type="text" id="profGoal_${p.id}" value="${escapeHtml(p.piggyGoal)}" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-sm bg-white" />
+                </div>
+                <button onclick="saveStudentProfileEdit('${p.id}')" class="w-full bg-slate-800 text-white font-black py-2 rounded-xl text-xs sm:text-sm">💾 Lưu Hồ Sơ ${escapeHtml(p.name)}</button>
+              </div>
+            `).join('')}
+          </div>
         </div>
       </div>
     `;
@@ -345,8 +400,7 @@ export function renderParentTab() {
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input type="text" id="upExamTitle" placeholder="Tên bộ đề (VD: Đề ôn Tiếng Việt Tuần 16)" class="border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-sm" />
           <select id="upExamGrade" class="border-2 border-slate-300 rounded-xl px-3 py-2.5 font-extrabold text-sm bg-white">
-            <option value="5">Dành cho Võ Phước Thịnh (Lớp 5E1)</option>
-            <option value="1">Dành cho Võ Ái Vy (Lớp 1A8)</option>
+            ${[1, 2, 3, 4, 5].map(g => `<option value="${g}" ${g === 5 ? 'selected' : ''}>Dành cho Khối Lớp ${g}</option>`).join('')}
           </select>
           <input type="text" id="upExamSubject" placeholder="Môn học (VD: Toán / Tiếng Việt)" class="border-2 border-slate-300 rounded-xl px-3 py-2.5 font-bold text-sm" />
         </div>
@@ -363,7 +417,13 @@ export function renderParentTab() {
     const subjectsList = ['Toán', 'Tiếng Việt', 'Tiếng Anh', 'Tin học', 'Khoa học', 'Lịch sử & Địa lí', 'Công nghệ'];
     container.innerHTML = `
       <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-5">
-        <h4 class="text-lg font-black text-slate-800">⚙️ Cấu Hình Số Câu Hỏi & Thời Gian Từng Môn, Giọng Đọc & Đổi PIN (Mã Hóa SHA-256)</h4>
+        <h4 class="text-lg font-black text-slate-800">⚙️ Cấu Hình Hệ Thống, Gemini AI & Đổi PIN (Mã Hóa SHA-256)</h4>
+
+        <div class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 space-y-2">
+          <label class="block text-xs font-black text-indigo-900 uppercase">🤖 Khóa Gemini API (Cho Thú Cưng Trợ Lý AI trả lời bé)</label>
+          <input type="password" id="cfgGeminiApiKey" value="${escapeHtml(window.appState.geminiApiKey || '')}" placeholder="Dán Gemini API Key (AIzaSy...) vào đây" class="w-full border-2 border-indigo-300 rounded-xl px-3 py-2 font-mono text-sm bg-white" />
+          <p class="text-[11px] font-bold text-indigo-700">Khóa được lưu riêng cho gia đình trên Firestore (không lộ lên mã nguồn GitHub). Nếu chưa nhập, thú cưng vẫn trả lời được kiến thức trọng tâm & lịch thi có sẵn.</p>
+        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           ${subjectsList.map(sub => `
@@ -724,6 +784,8 @@ export function registerParentActions({ renderAll, playSound }) {
   window.saveStudentProfileEdit = (pid) => {
     const st = window.appState.profiles[pid];
     st.name = document.getElementById(`profName_${pid}`).value.trim() || st.name;
+    const gradeEl = document.getElementById(`profGrade_${pid}`);
+    if (gradeEl) st.grade = Math.max(1, Math.min(5, Number(gradeEl.value) || st.grade || 5));
     st.className = document.getElementById(`profClass_${pid}`).value.trim() || st.className;
     const rawAge = Number(document.getElementById(`profAge_${pid}`).value);
     st.age = Number.isFinite(rawAge) && rawAge > 0 ? Math.max(4, Math.min(25, Math.round(rawAge))) : (st.age || 10);
@@ -733,6 +795,44 @@ export function registerParentActions({ renderAll, playSound }) {
     renderAll();
     renderParentTab();
     showToast(`Đã lưu hồ sơ của ${st.name}!`, 'emerald');
+  };
+
+  window.createNewStudentProfile = async () => {
+    const name = document.getElementById('newProfName')?.value.trim();
+    const grade = Number(document.getElementById('newProfGrade')?.value) || 3;
+    const className = document.getElementById('newProfClass')?.value.trim() || `${grade}A1`;
+    const age = Number(document.getElementById('newProfAge')?.value) || (grade + 5);
+    const companionId = document.getElementById('newProfPet')?.value || 'robot';
+    const themeColor = document.getElementById('newProfTheme')?.value || 'sky';
+
+    if (!name) {
+      showToast('Ba mẹ vui lòng nhập tên bé nhé!', 'rose');
+      return;
+    }
+
+    const created = await addStudentProfile({
+      name,
+      age,
+      className,
+      grade,
+      school: 'Trường Tiểu học Cái Khế',
+      companionId,
+      themeColor
+    });
+    if (created) {
+      renderAll();
+      renderParentTab();
+      showToast(`🎉 Đã tạo hồ sơ cho ${created.name} (Lớp ${created.className})!`, 'emerald');
+    }
+  };
+
+  window.removeCustomStudentProfile = async (pid) => {
+    const st = window.appState.profiles[pid];
+    if (!st) return;
+    await deleteStudentProfile(pid);
+    renderAll();
+    renderParentTab();
+    showToast(`Đã xóa hồ sơ ${st.name}.`, 'amber');
   };
 
   window.saveUploadedCustomExam = () => {
@@ -785,6 +885,9 @@ export function registerParentActions({ renderAll, playSound }) {
         window.appState.subjectConfig[sub] = { count: cnt, minutes: min };
       }
     });
+
+    const geminiEl = document.getElementById('cfgGeminiApiKey');
+    if (geminiEl) window.appState.geminiApiKey = geminiEl.value.trim();
 
     const voiceEl = document.getElementById('cfgVoiceRegion');
     if (voiceEl) window.appState.voiceRegion = voiceEl.value;
