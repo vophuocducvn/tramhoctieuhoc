@@ -144,3 +144,42 @@ body {
 .pet-speaking {
   animation: petSpeakBounce 0.45s ease-in-out infinite;
 }
+
+@keyframes petWaveLeft {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-18deg); }
+}
+
+@keyframes petWaveRight {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes petLegHopL {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-8deg); }
+}
+
+@keyframes petLegHopR {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(8deg); }
+}
+
+@keyframes petTailWag {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(14deg); }
+}
+
+@keyframes petHeadBob {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  50% { transform: rotate(2.5deg) translateY(-2px); }
+}
+
+.pet-arm-left { transform-origin: 34px 72px; animation: petWaveLeft 1.6s ease-in-out infinite; }
+.pet-arm-right { transform-origin: 86px 72px; animation: petWaveRight 1.4s ease-in-out infinite; }
+.pet-speaking .pet-arm-left { animation-duration: 0.55s; }
+.pet-speaking .pet-arm-right { animation-duration: 0.5s; }
+.pet-leg-left { transform-origin: 46px 102px; animation: petLegHopL 1.3s ease-in-out infinite; }
+.pet-leg-right { transform-origin: 74px 102px; animation: petLegHopR 1.3s ease-in-out 0.35s infinite; }
+.pet-tail { transform-origin: 82px 92px; animation: petTailWag 1.2s ease-in-out infinite; }
+.pet-head { transform-origin: 60px 55px; animation: petHeadBob 2.4s ease-in-out infinite; }
