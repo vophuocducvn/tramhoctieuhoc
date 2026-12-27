@@ -20,6 +20,10 @@ service cloud.firestore {
     //   - sharedGoal: map (max 20 keys)
     //   - pendingApprovals: list (max 200 items)
     //   - customExams: list (max 200 items)
+    //   - petVoiceStyle: string (optional, 1..40 chars)
+    //   - petAutoSpeak: bool (optional)
+    //   - geminiApiKey: string (optional, 0..200 chars)
+    //   - studentIds: list (optional, max 20 items)
     //   - profiles: map or list (optional legacy migration field, max 10 entries)
     //   - stars: number (optional legacy migration field, 0..10000000)
     //   - streak: number (optional legacy migration field, 0..100000)
@@ -27,14 +31,16 @@ service cloud.firestore {
     //   - updatedAt: timestamp | string (1..50 chars) | number (optional)
     //
     // Collection: families/gia_dinh_duc_vo/students
-    // Document ID: 'thinh' | 'vy' (strictly these two student IDs)
+    // Document ID: 'thinh' | 'vy' | 'stu_<4..30 lowercase alphanumeric/underscore>'
     // Fields (all optional on partial setDoc(..., { merge: true }) / updateDoc):
-    //   - id: string (must equal document studentId: 'thinh' | 'vy')
+    //   - id: string (must equal document studentId)
     //   - name: string (1..60 chars)
     //   - age: number (4..25)
     //   - className: string (1..30 chars)
     //   - grade: int (1, 2, 3, 4, or 5)
     //   - school: string (0..120 chars)
+    //   - avatarUrl: string (optional, 0..250000 chars)
+    //   - themeColor: string (optional, 1..30 chars)
     //   - stars: number (0..10000000)
     //   - streak: number (0..100000)
     //   - freezes: number (0..10000)
@@ -66,7 +72,8 @@ service cloud.firestore {
     }
 
     function isAllowedStudent(studentId) {
-      return studentId in ['thinh', 'vy'];
+      return studentId in ['thinh', 'vy'] ||
+             studentId.matches('^stu_[a-z0-9_]{4,30}$');
     }
 
     function hasOnlyAllowedFields(data, allowedFields) {
@@ -125,6 +132,10 @@ service cloud.firestore {
         'sharedGoal',
         'pendingApprovals',
         'customExams',
+        'petVoiceStyle',
+        'petAutoSpeak',
+        'geminiApiKey',
+        'studentIds',
         'profiles',
         'stars',
         'streak',
@@ -140,6 +151,10 @@ service cloud.firestore {
              isValidOptionalMap(data, 'sharedGoal', 20) &&
              isValidOptionalList(data, 'pendingApprovals', 200) &&
              isValidOptionalList(data, 'customExams', 200) &&
+             isValidOptionalString(data, 'petVoiceStyle', 1, 40) &&
+             (!('petAutoSpeak' in data) || data.petAutoSpeak is bool) &&
+             isValidOptionalString(data, 'geminiApiKey', 0, 200) &&
+             isValidOptionalList(data, 'studentIds', 20) &&
              (!('profiles' in data) ||
                (data.profiles is map && data.profiles.keys().size() <= 10) ||
                isValidList(data.profiles, 10)) &&
@@ -157,6 +172,8 @@ service cloud.firestore {
         'className',
         'grade',
         'school',
+        'avatarUrl',
+        'themeColor',
         'stars',
         'streak',
         'freezes',
@@ -185,6 +202,8 @@ service cloud.firestore {
              isValidOptionalString(data, 'className', 1, 30) &&
              (!('grade' in data) || (data.grade is int && data.grade in [1, 2, 3, 4, 5])) &&
              isValidOptionalString(data, 'school', 0, 120) &&
+             isValidOptionalString(data, 'avatarUrl', 0, 250000) &&
+             isValidOptionalString(data, 'themeColor', 1, 30) &&
              isValidOptionalNumberRange(data, 'stars', 0, 10000000) &&
              isValidOptionalNumberRange(data, 'streak', 0, 100000) &&
              isValidOptionalNumberRange(data, 'freezes', 0, 10000) &&

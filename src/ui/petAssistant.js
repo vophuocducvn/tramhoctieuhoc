@@ -1,5 +1,5 @@
 import { getStudentCompanionVisual } from '../data/curriculum.js';
-import { getKnowledgeForGrade, getKnowledgeCardById, solveSmartLocalQuery } from '../data/petKnowledge.js';
+import { getKnowledgeForGrade, getKnowledgeCardById, findKnowledgeCardByText, solveSmartLocalQuery } from '../data/petKnowledge.js';
 import { renderAnimatedPetSVG } from './petCharacters.js';
 import { speakText, speakWithVoiceStyle, stopAllSpeech } from '../utils/audio.js';
 import { escapeHtml, showToast } from '../utils/helpers.js';
@@ -8,12 +8,20 @@ import { saveStateToCloud } from '../firebase/sync.js';
 let isChatOpen = false;
 let isPetHidden = false;
 let isPetSpeaking = false;
+let showSuggestionsList = true;
 let petMood = 'happy'; // 'happy' | 'thinking' | 'speaking'
 let isListeningVoice = false;
 let chatHistoryByStudent = {};
+let lastCompanionByStudent = {};
 let eyeTrackerAttached = false;
 
-function getStudentMessages(st) {
+function getStudentMessages(st, compName = 'Bạn Đồng Hành') {
+  if (lastCompanionByStudent[st.id] && lastCompanionByStudent[st.id] !== st.companionId) {
+    // Bé vừa đổi thú cưng 3D mới -> cập nhật lời chào theo nhân vật mới
+    delete chatHistoryByStudent[st.id];
+  }
+  lastCompanionByStudent[st.id] = st.companionId;
+
   if (!chatHistoryByStudent[st.id]) {
     const tasks = st.dailyTasks || {};
     const pending = [];
@@ -25,11 +33,10 @@ function getStudentMessages(st) {
       ? `Hôm nay ${st.name} còn ${pending.join(', ')} để giữ chuỗi 🔥 ${st.streak || 0} ngày Streak nhé!`
       : `Tuyệt vời! Hôm nay ${st.name} đã hoàn thành 3/3 mục tiêu ngày rồi đó!`;
 
-    const gradeTopics = getKnowledgeForGrade(st.grade).map(c => c.title.split('(')[0].trim()).slice(0, 4).join(', ');
     chatHistoryByStudent[st.id] = [
       {
         role: 'pet',
-        text: `Chào ${st.name} (Lớp ${st.className})! Mình là bạn đồng hành AI của bạn đây. ${reminder}\nBạn có thể hỏi mình bất cứ bài học nào (${gradeTopics}...) hoặc gõ bài toán cần tính để mình giải và vẽ hình nhé!`,
+        text: `Chào ${st.name} (Lớp ${st.className})! Mình là ${compName} — Trợ Lý AI của bạn đây. ${reminder}\nBạn có thể bấm chọn các câu hỏi gợi ý bên dưới hoặc hỏi bất kỳ môn học nào (Toán, Tiếng Việt, Tiếng Anh, Khoa học, Lịch sử & Địa lí, Tin học...) hay câu hỏi thú vị ngoài đời sống nha!`,
         cardId: null,
         audioUrl: null
       }
@@ -75,6 +82,7 @@ function attachGlobalEyeTracker() {
 }
 
 function speakPetReply(text, audioUrl = null) {
+  stopAllSpeech();
   const style = window.appState.petVoiceStyle || 'south_female';
   const onStart = () => {
     isPetSpeaking = true;
@@ -87,7 +95,6 @@ function speakPetReply(text, audioUrl = null) {
     renderPetAssistant();
   };
 
-  // Ưu tiên phát giọng ai33.pro MP3 tự nhiên nếu có audioUrl và không chọn English Tutor
   if (audioUrl && style !== 'english') {
     onStart();
     speakText(text, 'vi', onEnd, audioUrl);
@@ -97,81 +104,74 @@ function speakPetReply(text, audioUrl = null) {
   speakWithVoiceStyle(text, style, onStart, onEnd);
 }
 
-async function askGeminiForPet(questionText, st) {
+async function askGeminiForPet(questionText, st, compName = 'Bạn Đồng Hành') {
   const localSolved = solveSmartLocalQuery(questionText, st);
   const apiKey = (window.appState.geminiApiKey || import.meta.env.VITE_GEMINI_API_KEY || '').trim();
 
-  if (!apiKey) {
-    if (localSolved) {
+  // Nếu có Gemini API Key -> hoạt động như một Agent AI thực thụ cho TẤT CẢ các môn và câu hỏi ngoài luồng
+  if (apiKey) {
+    const tasks = st.dailyTasks || {};
+    const todo = [
+      !tasks.lecture ? 'Nghe 1 bài giảng' : null,
+      !tasks.quiz ? 'Làm trắc nghiệm nhanh' : null,
+      !tasks.practice ? 'Luyện 1 đề thi' : null
+    ].filter(Boolean);
+
+    const systemInstruction = `Bạn là ${compName} — Trợ Lý AI thông minh, thân thiện của học sinh ${st.name}, học lớp ${st.className} (Khối ${st.grade}, Tiểu học).
+- Bạn nắm vững TẤT CẢ các môn Tiểu học (Toán, Tiếng Việt, Tiếng Anh, Khoa học, Lịch sử & Địa lí, Tin học, Công nghệ, Đạo đức) và trả lời tự nhiên như một AI Agent thực thụ với cả các câu hỏi ngoài luồng kiến thức (khoa học vui, vũ trụ, động vật, kỹ năng sống...).
+- Luôn phân tích chính xác điều bé hỏi: ví dụ hỏi "tính cạnh hình vuông" thì giải thích cạnh a = Chu vi : 4 (hoặc tìm a sao cho a × a = S); hỏi "tính cạnh hình tam giác" thì giải thích c = P - a - b hoặc a = (S × 2) : h — không trả lời lệch sang công thức khác.
+- Trả lời ngắn gọn, súc tích 3-6 câu, dễ hiểu với học sinh tiểu học, kèm công thức và ví dụ cụ thể nếu là bài tập.
+- Nhiệm vụ hôm nay còn thiếu: ${todo.length ? todo.join(', ') : 'Đã hoàn thành hết!'}. Streak: ${st.streak || 0} ngày, Sao: ${st.stars || 0}.
+- Nếu câu hỏi khớp với 1 hình minh họa sau, thêm đúng 1 thẻ ở cuối: [DIAGRAM:triangle_perimeter_side], [DIAGRAM:triangle_area], [DIAGRAM:square_side_area], [DIAGRAM:trapezoid], [DIAGRAM:circle], [DIAGRAM:box], [DIAGRAM:motion], [DIAGRAM:decimal_ops], [DIAGRAM:rect_square], [DIAGRAM:parallelogram_rhombus], [DIAGRAM:fraction], [DIAGRAM:average_sum_diff], [DIAGRAM:grade1_math], [DIAGRAM:vietnamese_rules], [DIAGRAM:english_tenses], [DIAGRAM:science_water_energy], [DIAGRAM:history_geo_vn], [DIAGRAM:it_scratch_safety].`;
+
+    try {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: 'user', parts: [{ text: questionText }] }],
+          generationConfig: { temperature: 0.55, maxOutputTokens: 500 }
+        })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      let rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!rawReply) throw new Error('Empty reply');
+
+      const matched = findKnowledgeCardByText(questionText, st.grade);
+      let cardId = matched?.id || localSolved?.cardId || null;
+      const tagMatch = rawReply.match(/\[DIAGRAM:([a-z0-9_]+)\]/i);
+      if (tagMatch) {
+        cardId = tagMatch[1];
+        rawReply = rawReply.replace(/\[DIAGRAM:[a-z0-9_]+\]/gi, '').trim();
+      }
       return {
-        text: localSolved.text,
-        cardId: localSolved.cardId,
-        audioUrl: localSolved.cardId ? `/audio/pet/${localSolved.cardId}.mp3` : null
+        text: rawReply,
+        cardId,
+        audioUrl: null
       };
+    } catch (err) {
+      console.warn('Gemini Pet fallback:', err);
     }
-    const gradeCards = getKnowledgeForGrade(st.grade);
-    const sample = gradeCards[0];
+  }
+
+  // Fallback thông minh khi chưa nhập Gemini API Key hoặc offline
+  if (localSolved) {
     return {
-      text: `Mình đã nhận câu hỏi "${questionText}" của ${st.name} (Lớp ${st.className})!\nBạn có thể hỏi cụ thể hơn (VD: "tính cạnh hình tam giác chu vi 18 cạnh 5 và 6", "diện tích hình tròn bán kính 4", "chính tả gh", "chuyển động đều"...) hoặc nhờ ba mẹ nhập Gemini API Key trong 🔐 Ba Mẹ → Cài Đặt để mình trả lời mọi câu hỏi mở nhé!`,
-      cardId: sample ? sample.id : null,
-      audioUrl: sample ? `/audio/pet/${sample.id}.mp3` : null
+      text: localSolved.text,
+      cardId: localSolved.cardId,
+      audioUrl: localSolved.cardId ? `/audio/pet/${localSolved.cardId}.mp3` : null
     };
   }
 
-  const tasks = st.dailyTasks || {};
-  const todo = [
-    !tasks.lecture ? 'Nghe 1 bài giảng' : null,
-    !tasks.quiz ? 'Làm trắc nghiệm nhanh' : null,
-    !tasks.practice ? 'Luyện 1 đề thi' : null
-  ].filter(Boolean);
-
-  const systemInstruction = `Bạn là Thú Cưng Trợ Lý AI dễ thương, thông minh của học sinh ${st.name}, học lớp ${st.className} (Khối ${st.grade}, Tiểu học).
-- Trả lời chính xác đúng trọng tâm câu hỏi của bé (ví dụ: nếu hỏi tìm CẠNH hay CHU VI hình tam giác thì tuyệt đối KHÔNG nhầm sang diện tích).
-- Giải thích ngắn gọn 3-5 câu, dễ hiểu với học sinh tiểu học, có công thức và ví dụ hoặc tính ra đáp số cụ thể nếu có số liệu.
-- Nhiệm vụ hôm nay còn thiếu: ${todo.length ? todo.join(', ') : 'Đã hoàn thành hết!'}. Streak hiện tại: ${st.streak || 0} ngày, Sao: ${st.stars || 0}.
-- Nếu câu hỏi liên quan đến hình học/kiến thức trong danh sách sau, hãy thêm đúng 1 thẻ phù hợp nhất ở cuối câu trả lời: [DIAGRAM:triangle_perimeter_side], [DIAGRAM:triangle_area], [DIAGRAM:trapezoid], [DIAGRAM:circle], [DIAGRAM:box], [DIAGRAM:motion], [DIAGRAM:decimal_ops], [DIAGRAM:rect_square], [DIAGRAM:parallelogram_rhombus], [DIAGRAM:fraction], [DIAGRAM:average_sum_diff], [DIAGRAM:grade1_math], [DIAGRAM:vietnamese_rules], [DIAGRAM:english_tenses].`;
-
-  try {
-    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents: [{ role: 'user', parts: [{ text: questionText }] }],
-        generationConfig: { temperature: 0.5, maxOutputTokens: 450 }
-      })
-    });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
-    let rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    if (!rawReply) throw new Error('Empty reply');
-
-    let cardId = localSolved?.cardId || null;
-    const tagMatch = rawReply.match(/\[DIAGRAM:([a-z0-9_]+)\]/i);
-    if (tagMatch) {
-      cardId = tagMatch[1];
-      rawReply = rawReply.replace(/\[DIAGRAM:[a-z0-9_]+\]/gi, '').trim();
-    }
-    return {
-      text: rawReply,
-      cardId,
-      audioUrl: null
-    };
-  } catch (err) {
-    console.warn('Gemini Pet fallback:', err);
-    if (localSolved) {
-      return {
-        text: localSolved.text,
-        cardId: localSolved.cardId,
-        audioUrl: localSolved.cardId ? `/audio/pet/${localSolved.cardId}.mp3` : null
-      };
-    }
-    return {
-      text: `Ui, mạng hơi chậm một chút! ${st.name} thử hỏi lại hoặc bấm các chủ đề kiến thức Lớp ${st.grade} ở phía trên để mình giảng và vẽ hình cho xem nhé!`,
-      cardId: null,
-      audioUrl: null
-    };
-  }
+  const gradeCards = getKnowledgeForGrade(st.grade);
+  const sample = gradeCards[0];
+  return {
+    text: `Mình đã ghi nhận câu hỏi "${questionText}" của ${st.name} (Lớp ${st.className})!\nĐể mình trả lời tự do mọi câu hỏi ngoài luồng và tất cả các môn như AI Agent thật, ba mẹ hãy dán Gemini API Key trong 🔐 Ba Mẹ → Cài Đặt nhé. Còn bây giờ, bạn có thể bấm các câu hỏi gợi ý bên dưới hoặc thử hỏi: "tính cạnh hình vuông chu vi 24", "tính cạnh hình tam giác chu vi 18 cạnh 5 và 6", "vòng tuần hoàn nước", "lịch sử Việt Nam"...`,
+    cardId: sample ? sample.id : null,
+    audioUrl: sample ? `/audio/pet/${sample.id}.mp3` : null
+  };
 }
 
 export function renderPetAssistant() {
@@ -205,7 +205,7 @@ export function renderPetAssistant() {
 
   const vis = getStudentCompanionVisual(st);
   const gradeCards = getKnowledgeForGrade(st.grade);
-  const messages = getStudentMessages(st);
+  const messages = getStudentMessages(st, vis.comp.name);
   const voiceStyle = window.appState.petVoiceStyle || 'south_female';
   const autoSpeak = window.appState.petAutoSpeak !== false;
   const animatedPetHtml = renderAnimatedPetSVG(vis.comp.id, vis.unlockedLvl, { mood: petMood, isSpeaking: isPetSpeaking });
@@ -213,7 +213,7 @@ export function renderPetAssistant() {
   root.innerHTML = `
     <div class="fixed bottom-20 md:bottom-5 right-3 sm:right-5 z-50 flex flex-col items-end gap-2.5 pointer-events-none">
       ${isChatOpen ? `
-        <div class="pointer-events-auto w-[92vw] max-w-md bg-white rounded-3xl border-4 border-indigo-400 shadow-2xl overflow-hidden flex flex-col max-h-[75vh]">
+        <div class="pointer-events-auto w-[92vw] max-w-md bg-white rounded-3xl border-4 border-indigo-400 shadow-2xl overflow-hidden flex flex-col max-h-[78vh]">
           <!-- Chat Header -->
           <div class="bg-gradient-to-r from-indigo-600 via-sky-600 to-cyan-600 text-white px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -222,7 +222,7 @@ export function renderPetAssistant() {
               </div>
               <div class="min-w-0">
                 <div class="font-black text-sm truncate">${escapeHtml(vis.comp.name)} • Trợ Lý Lớp ${st.grade}</div>
-                <div class="text-[11px] font-bold text-sky-100 truncate">Giọng ai33.pro • Vẽ hình • Giải toán</div>
+                <div class="text-[11px] font-bold text-sky-100 truncate">Đủ mọi môn • Giọng ai33.pro • Vẽ hình</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -236,32 +236,19 @@ export function renderPetAssistant() {
             </div>
           </div>
 
-          <!-- Voice Selector & Quick Knowledge Chips -->
-          <div class="bg-indigo-50/80 border-b border-indigo-200 px-3 py-2 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-black text-indigo-900">🎙️ Giọng đọc:</span>
-              <select onchange="changePetVoiceStyle(this.value)" class="flex-1 border border-indigo-300 rounded-xl px-2 py-1 text-xs font-extrabold bg-white text-slate-800">
-                <option value="south_female" ${voiceStyle === 'south_female' ? 'selected' : ''}>👩 Giọng ai33.pro Miền Nam (Tự nhiên)</option>
-                <option value="north_female" ${voiceStyle === 'north_female' ? 'selected' : ''}>👩 Cô giáo Miền Bắc</option>
-                <option value="pet_cute" ${voiceStyle === 'pet_cute' ? 'selected' : ''}>🐾 Giọng Thú Cưng Vui Nhộn</option>
-                <option value="english" ${voiceStyle === 'english' ? 'selected' : ''}>🇬🇧 English Tutor</option>
-              </select>
-              ${isPetSpeaking ? `<button onclick="stopPetSpeech()" class="px-2 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-black">⏹ Dừng</button>` : ''}
-            </div>
-
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              ${gradeCards.map(c => `
-                <button onclick="askPetKnowledgeCard('${c.id}')" class="shrink-0 px-2.5 py-1 rounded-xl bg-white hover:bg-sky-100 border border-sky-300 text-sky-900 font-black text-[11px] shadow-xs">
-                  📘 ${escapeHtml(c.title.split('(')[0].trim())}
-                </button>
-              `).join('')}
-              <button onclick="sendPetQuestion('Hôm nay con cần học gì và lịch thi thế nào?')" class="shrink-0 px-2.5 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 font-black text-[11px]">
-                📅 Nhắc học & Lịch thi
-              </button>
-            </div>
+          <!-- Voice Selector Bar -->
+          <div class="bg-indigo-50/80 border-b border-indigo-200 px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-black text-indigo-900">🎙️ Giọng:</span>
+            <select onchange="changePetVoiceStyle(this.value)" class="flex-1 border border-indigo-300 rounded-xl px-2 py-1 text-xs font-extrabold bg-white text-slate-800">
+              <option value="south_female" ${voiceStyle === 'south_female' ? 'selected' : ''}>👩 Giọng ai33.pro Miền Nam (Tự nhiên)</option>
+              <option value="north_female" ${voiceStyle === 'north_female' ? 'selected' : ''}>👩 Cô giáo Miền Bắc</option>
+              <option value="pet_cute" ${voiceStyle === 'pet_cute' ? 'selected' : ''}>🐾 Giọng Thú Cưng Vui Nhộn</option>
+              <option value="english" ${voiceStyle === 'english' ? 'selected' : ''}>🇬🇧 English Tutor</option>
+            </select>
+            ${isPetSpeaking ? `<button onclick="stopPetSpeech()" class="px-2 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-black">⏹ Dừng</button>` : ''}
           </div>
 
-          <!-- Messages Area -->
+          <!-- Messages Area (including Vertical Suggested Questions List) -->
           <div id="petChatScroll" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50">
             ${messages.map((m, idx) => {
               const card = m.cardId ? getKnowledgeCardById(m.cardId) : null;
@@ -298,6 +285,30 @@ export function renderPetAssistant() {
                 </div>
               `;
             }).join('')}
+
+            <!-- Vertical Suggested Questions List inside Chat -->
+            <div class="bg-white border-2 border-sky-200 rounded-2xl p-3 space-y-2 shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-sky-900">💡 Câu hỏi gợi ý Lớp ${st.grade} (bấm để hỏi ngay):</span>
+                <button onclick="togglePetSuggestions()" class="text-[11px] font-black text-indigo-600 hover:underline">
+                  ${showSuggestionsList ? 'Thu gọn ▲' : 'Mở rộng ▼'}
+                </button>
+              </div>
+              ${showSuggestionsList ? `
+                <div id="petVerticalSuggestions" class="flex flex-col gap-1.5">
+                  ${gradeCards.map(c => `
+                    <button onclick="askPetKnowledgeCard('${c.id}')" class="w-full text-left px-3 py-2 rounded-xl bg-sky-50/80 hover:bg-sky-100 border border-sky-200 text-sky-900 font-extrabold text-xs flex items-center justify-between gap-2 transition-colors">
+                      <span>📘 ${escapeHtml(c.title)}</span>
+                      <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-sky-700 border border-sky-200 shrink-0">${escapeHtml(c.subject)}</span>
+                    </button>
+                  `).join('')}
+                  <button onclick="sendPetQuestion('Hôm nay con cần học gì và lịch thi thế nào?')" class="w-full text-left px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-xs flex items-center justify-between gap-2">
+                    <span>📅 Hôm nay con cần học gì và lịch thi thế nào?</span>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-amber-700 border border-amber-200 shrink-0">Nhắc việc</span>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
           </div>
 
           <!-- Input Bar -->
@@ -305,7 +316,7 @@ export function renderPetAssistant() {
             <button type="button" onclick="startPetVoiceInput()" class="w-10 h-10 rounded-xl ${isListeningVoice ? 'bg-rose-500 text-white animate-pulse' : 'bg-slate-100 hover:bg-sky-100 text-slate-700'} font-black text-lg shrink-0" title="Nói câu hỏi bằng micro">
               🎙️
             </button>
-            <input id="petChatInput" type="text" placeholder="Hỏi bài Lớp ${st.grade} (VD: Tính cạnh tam giác...)" class="flex-1 border-2 border-slate-300 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold outline-none" />
+            <input id="petChatInput" type="text" placeholder="Hỏi bất kỳ bài nào (VD: Tính cạnh hình vuông)..." class="flex-1 border-2 border-slate-300 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold outline-none" />
             <button type="submit" class="btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-black px-3.5 py-2 rounded-xl text-xs sm:text-sm shrink-0">
               Gửi
             </button>
@@ -361,6 +372,11 @@ export function registerPetAssistantActions(deps) {
     renderPetAssistant();
   };
 
+  window.togglePetSuggestions = () => {
+    showSuggestionsList = !showSuggestionsList;
+    renderPetAssistant();
+  };
+
   window.togglePetAutoSpeak = () => {
     window.appState.petAutoSpeak = !(window.appState.petAutoSpeak !== false);
     saveStateToCloud({ includeFamily: true });
@@ -383,7 +399,8 @@ export function registerPetAssistantActions(deps) {
   window.replayPetMessage = (idx) => {
     const st = deps.getActiveStudent();
     if (!st) return;
-    const msgs = getStudentMessages(st);
+    const vis = getStudentCompanionVisual(st);
+    const msgs = getStudentMessages(st, vis.comp.name);
     const m = msgs[idx];
     if (m && m.text) speakPetReply(m.text, m.audioUrl || null);
   };
@@ -392,7 +409,9 @@ export function registerPetAssistantActions(deps) {
     const st = deps.getActiveStudent();
     const card = getKnowledgeCardById(cardId);
     if (!st || !card) return;
-    const msgs = getStudentMessages(st);
+    stopAllSpeech();
+    const vis = getStudentCompanionVisual(st);
+    const msgs = getStudentMessages(st, vis.comp.name);
     const audioUrl = `/audio/pet/${card.id}.mp3`;
     msgs.push({ role: 'user', text: `Dạy mình bài: ${card.title}` });
     msgs.push({ role: 'pet', text: card.speechText, cardId: card.id, audioUrl });
@@ -407,12 +426,14 @@ export function registerPetAssistantActions(deps) {
     const q = String(rawText || '').trim();
     if (!st || !q) return;
 
-    const msgs = getStudentMessages(st);
+    stopAllSpeech();
+    const vis = getStudentCompanionVisual(st);
+    const msgs = getStudentMessages(st, vis.comp.name);
     msgs.push({ role: 'user', text: q });
     petMood = 'thinking';
     renderPetAssistant();
 
-    const reply = await askGeminiForPet(q, st);
+    const reply = await askGeminiForPet(q, st, vis.comp.name);
     petMood = 'happy';
     msgs.push({ role: 'pet', text: reply.text, cardId: reply.cardId || null, audioUrl: reply.audioUrl || null });
     renderPetAssistant();
@@ -438,6 +459,7 @@ export function registerPetAssistantActions(deps) {
       showToast('Trình duyệt chưa hỗ trợ micro, bé gõ câu hỏi giúp mình nhé!', 'amber');
       return;
     }
+    stopAllSpeech();
     const rec = new SpeechRec();
     rec.lang = (window.appState.petVoiceStyle === 'english') ? 'en-US' : 'vi-VN';
     rec.interimResults = false;

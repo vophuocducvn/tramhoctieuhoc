@@ -85,25 +85,34 @@ function normalizeVietnameseMathSpeech(text) {
 }
 
 let activeSegmentTimer = null;
+let speechSessionId = 0;
 
 export function stopAllSpeech() {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
+  speechSessionId++;
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
   }
   if (activeSegmentTimer) {
     clearInterval(activeSegmentTimer);
     activeSegmentTimer = null;
   }
   if (fallbackAudioEl) {
-    fallbackAudioEl.pause();
+    try {
+      fallbackAudioEl.pause();
+      fallbackAudioEl.currentTime = 0;
+      fallbackAudioEl.src = '';
+    } catch (e) {}
     fallbackAudioEl.ontimeupdate = null;
     fallbackAudioEl.onended = null;
+    fallbackAudioEl.onerror = null;
+    fallbackAudioEl.onloadedmetadata = null;
     fallbackAudioEl = null;
   }
 }
 
 export function playAudioSegment(url, { startSec = 0, endSec = null, onEnd = null } = {}) {
   stopAllSpeech();
+  const mySession = speechSessionId;
   try {
     const audio = new Audio(url);
     fallbackAudioEl = audio;
@@ -116,17 +125,21 @@ export function playAudioSegment(url, { startSec = 0, endSec = null, onEnd = nul
         audio.pause();
         fallbackAudioEl = null;
       }
-      if (onEnd) onEnd();
+      if (mySession === speechSessionId && onEnd) onEnd();
     };
     audio.onended = finish;
     audio.onerror = finish;
     const beginPlay = () => {
+      if (mySession !== speechSessionId) {
+        audio.pause();
+        return;
+      }
       if (startSec > 0) {
         try { audio.currentTime = startSec; } catch (e) {}
       }
       if (endSec !== null && endSec > startSec) {
         activeSegmentTimer = setInterval(() => {
-          if (fallbackAudioEl !== audio) {
+          if (mySession !== speechSessionId || fallbackAudioEl !== audio) {
             clearInterval(activeSegmentTimer);
             activeSegmentTimer = null;
             return;
@@ -144,15 +157,16 @@ export function playAudioSegment(url, { startSec = 0, endSec = null, onEnd = nul
       audio.onloadedmetadata = beginPlay;
     }
   } catch (e) {
-    if (onEnd) onEnd();
+    if (mySession === speechSessionId && onEnd) onEnd();
   }
 }
 
-function playGoogleTTSFallback(cleanText, langCode, onEndCallback) {
+function playGoogleTTSFallback(cleanText, langCode, onEndCallback, mySession = speechSessionId) {
   try {
     const chunks = cleanText.match(/.{1,170}(\s|$|,|\.)/g) || [cleanText];
     let idx = 0;
     const playNext = () => {
+      if (mySession !== speechSessionId) return;
       if (idx >= chunks.length) {
         if (onEndCallback) onEndCallback();
         return;
@@ -160,34 +174,36 @@ function playGoogleTTSFallback(cleanText, langCode, onEndCallback) {
       const part = encodeURIComponent(chunks[idx].trim());
       idx++;
       const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${langCode}&q=${part}`;
-      fallbackAudioEl = new Audio(url);
-      fallbackAudioEl.onended = playNext;
-      fallbackAudioEl.onerror = () => { if (onEndCallback) onEndCallback(); };
-      fallbackAudioEl.play().catch(() => { if (onEndCallback) onEndCallback(); });
+      const audio = new Audio(url);
+      fallbackAudioEl = audio;
+      audio.onended = () => { if (mySession === speechSessionId) playNext(); };
+      audio.onerror = () => { if (mySession === speechSessionId && onEndCallback) onEndCallback(); };
+      audio.play().catch(() => { if (mySession === speechSessionId && onEndCallback) onEndCallback(); });
     };
     playNext();
   } catch (e) {
-    if (onEndCallback) onEndCallback();
+    if (mySession === speechSessionId && onEndCallback) onEndCallback();
   }
 }
 
 export function speakText(rawText, lang = 'vi', onEndCallback = null, audioUrl = null) {
   stopAllSpeech();
+  const mySession = speechSessionId;
   if (audioUrl) {
     try {
       const audio = new Audio(audioUrl);
       fallbackAudioEl = audio;
       audio.onended = () => {
         if (fallbackAudioEl === audio) fallbackAudioEl = null;
-        if (onEndCallback) onEndCallback();
+        if (mySession === speechSessionId && onEndCallback) onEndCallback();
       };
       audio.onerror = () => {
         if (fallbackAudioEl === audio) fallbackAudioEl = null;
-        speakText(rawText, lang, onEndCallback, null);
+        if (mySession === speechSessionId) speakText(rawText, lang, onEndCallback, null);
       };
       audio.play().catch(() => {
         if (fallbackAudioEl === audio) fallbackAudioEl = null;
-        speakText(rawText, lang, onEndCallback, null);
+        if (mySession === speechSessionId) speakText(rawText, lang, onEndCallback, null);
       });
       return;
     } catch (e) {}
@@ -196,7 +212,7 @@ export function speakText(rawText, lang = 'vi', onEndCallback = null, audioUrl =
   const text = lang === 'vi' ? normalizeVietnameseMathSpeech(rawText) : rawText;
 
   if (!('speechSynthesis' in window)) {
-    playGoogleTTSFallback(text, lang === 'en' ? 'en-US' : 'vi', onEndCallback);
+    playGoogleTTSFallback(text, lang === 'en' ? 'en-US' : 'vi', onEndCallback, mySession);
     return;
   }
 
@@ -209,8 +225,8 @@ export function speakText(rawText, lang = 'vi', onEndCallback = null, audioUrl =
     const enVoice = cachedVoices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Jenny')))
       || cachedVoices.find(v => v.lang.startsWith('en'));
     if (enVoice) utterance.voice = enVoice;
-    utterance.onend = () => { if (onEndCallback) onEndCallback(); };
-    utterance.onerror = () => playGoogleTTSFallback(text, 'en-US', onEndCallback);
+    utterance.onend = () => { if (mySession === speechSessionId && onEndCallback) onEndCallback(); };
+    utterance.onerror = () => { if (mySession === speechSessionId) playGoogleTTSFallback(text, 'en-US', onEndCallback, mySession); };
     window.speechSynthesis.speak(utterance);
   } else {
     utterance.lang = 'vi-VN';
@@ -223,17 +239,18 @@ export function speakText(rawText, lang = 'vi', onEndCallback = null, audioUrl =
         ? viVoices.find(v => /an|minh|north|bắc/i.test(v.name)) || viVoices[0]
         : viVoices.find(v => /hoaimy|linh|mai|southern|nam|google/i.test(v.name)) || viVoices[0];
       utterance.voice = southVoice;
-      utterance.onend = () => { if (onEndCallback) onEndCallback(); };
-      utterance.onerror = () => playGoogleTTSFallback(text, 'vi', onEndCallback);
+      utterance.onend = () => { if (mySession === speechSessionId && onEndCallback) onEndCallback(); };
+      utterance.onerror = () => { if (mySession === speechSessionId) playGoogleTTSFallback(text, 'vi', onEndCallback, mySession); };
       window.speechSynthesis.speak(utterance);
     } else {
-      playGoogleTTSFallback(text, 'vi', onEndCallback);
+      playGoogleTTSFallback(text, 'vi', onEndCallback, mySession);
     }
   }
 }
 
 export function speakWithVoiceStyle(rawText, voiceStyle = 'south_female', onStart = null, onEnd = null) {
   stopAllSpeech();
+  const mySession = speechSessionId;
   const isEn = voiceStyle === 'english';
   const text = isEn ? String(rawText || '') : normalizeVietnameseMathSpeech(rawText);
   if (!text.trim()) {
@@ -243,7 +260,7 @@ export function speakWithVoiceStyle(rawText, voiceStyle = 'south_female', onStar
 
   if (!('speechSynthesis' in window)) {
     if (onStart) onStart();
-    playGoogleTTSFallback(text, isEn ? 'en-US' : 'vi', onEnd);
+    playGoogleTTSFallback(text, isEn ? 'en-US' : 'vi', onEnd, mySession);
     return;
   }
 
@@ -270,7 +287,6 @@ export function speakWithVoiceStyle(rawText, voiceStyle = 'south_female', onStar
       const cuteV = viVoices.find(v => /hoaimy|linh|mai|southern|nam|google/i.test(v.name)) || viVoices[0];
       if (cuteV) utterance.voice = cuteV;
     } else {
-      // south_female default
       utterance.rate = 0.96;
       utterance.pitch = 1.08;
       const southV = viVoices.find(v => /hoaimy|linh|mai|southern|nam|google/i.test(v.name)) || viVoices[0];
@@ -282,13 +298,14 @@ export function speakWithVoiceStyle(rawText, voiceStyle = 'south_female', onStar
   const finish = () => {
     if (ended) return;
     ended = true;
-    if (onEnd) onEnd();
+    if (mySession === speechSessionId && onEnd) onEnd();
   };
-  utterance.onstart = () => { if (onStart) onStart(); };
+  utterance.onstart = () => { if (mySession === speechSessionId && onStart) onStart(); };
   utterance.onend = finish;
   utterance.onerror = () => {
+    if (mySession !== speechSessionId) return;
     if (onStart) onStart();
-    playGoogleTTSFallback(text, isEn ? 'en-US' : 'vi', finish);
+    playGoogleTTSFallback(text, isEn ? 'en-US' : 'vi', finish, mySession);
   };
   if (onStart) onStart();
   window.speechSynthesis.speak(utterance);
