@@ -303,7 +303,7 @@ function renderQuestionCard(q, qIdx, viewMode = 'single') {
             else btnStyle = 'bg-slate-50 border-slate-200 text-slate-400';
           }
           return `
-            <button ${isSub ? 'disabled' : ''} onclick="selectQuizOption(${qIdx}, '${escapeAttr(opt)}')" class="p-3.5 rounded-2xl border-2 text-left font-extrabold text-sm sm:text-base transition-all flex ${optImg ? 'flex-col items-center text-center gap-2' : 'items-center gap-3'} ${btnStyle}">
+            <button ${isSub ? 'disabled' : ''} onclick="selectQuizOption(${qIdx}, ${oIdx})" class="p-3.5 rounded-2xl border-2 text-left font-extrabold text-sm sm:text-base transition-all flex ${optImg ? 'flex-col items-center text-center gap-2' : 'items-center gap-3'} ${btnStyle}">
               <span class="w-9 h-9 rounded-xl bg-black/10 flex items-center justify-center font-black shrink-0">${letter}</span>
               ${optImg ? `<img src="${optImg}" alt="${escapeAttr(opt)}" class="w-28 h-24 object-contain rounded-xl bg-white p-1 border border-slate-200" />` : ''}
               <span>${opt}</span>
@@ -519,12 +519,75 @@ function updateFloatingTimerUI() {
   }
 }
 
+function shuffleQuestionOptions(q) {
+  if (!q || (q.type || 'mcq') !== 'mcq' || !Array.isArray(q.options) || q.options.length <= 1) {
+    return q ? { ...q } : q;
+  }
+  const hasPositionalOpt = q.options.some(o =>
+    /cả\s*[a-d]\s*(và|,)\s*[a-d]|tất\s*cả\s*(các\s*)?(đáp\s*án|phương\s*án|ý\s*trên)|all\s+of\s+the\s+above|both\s+[a-d]\s+and\s+[a-d]/i.test(String(o || ''))
+  );
+  const isBareLetterOpts = q.options.every(o => /^(?:Picture\s+)?[A-D]\.?$/i.test(String(o || '').trim()));
+  if (hasPositionalOpt || isBareLetterOpts) {
+    return { ...q };
+  }
+  if (Array.isArray(q.optionImages) && q.optionImages.length === q.options.length) {
+    const pairs = shuffleArray(q.options.map((opt, idx) => ({ opt, img: q.optionImages[idx] })));
+    return {
+      ...q,
+      options: pairs.map(p => p.opt),
+      optionImages: pairs.map(p => p.img)
+    };
+  }
+  return {
+    ...q,
+    options: shuffleArray(q.options)
+  };
+}
+
+function prepareRandomizedQuestions(questions, extra = {}) {
+  const list = Array.isArray(questions) ? questions : [];
+  if (!extra.examId) {
+    return shuffleArray(list).map(shuffleQuestionOptions);
+  }
+
+  // Với đề thi thử có cấu trúc PART/Task: giữ nguyên thứ tự các phần Nghe (có audioClip/Listening) để khớp file audio,
+  // còn các nhóm câu hỏi độc lập (như Trắc nghiệm Toán, Tiếng Việt, Tin, Khoa, Sử-Địa, Công nghệ...) sẽ xáo trộn thứ tự câu trong nhóm,
+  // đồng thời xáo trộn ngẫu nhiên đáp án A/B/C/D cho TẤT CẢ câu hỏi trắc nghiệm.
+  const groups = [];
+  for (const q of list) {
+    const key = `${q.part || ''}||${q.taskTitle || ''}`;
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) {
+      last.items.push(q);
+    } else {
+      groups.push({ key, items: [q] });
+    }
+  }
+
+  const result = [];
+  for (const g of groups) {
+    const hasAudio = g.items.some(q => q.audioClip || q.questionAudioClip || q.audioScript);
+    const isListeningOrSequence = g.items.some(q =>
+      /listening|nghe/i.test(String(q.part || '')) ||
+      /listen|nghe/i.test(String(q.taskTitle || '')) ||
+      /Task\s*[1-4]\s*\(/i.test(String(q.form || ''))
+    );
+    const shouldShuffleGroup = g.items.length > 1 && !hasAudio && !isListeningOrSequence;
+    const ordered = shouldShuffleGroup ? shuffleArray(g.items) : g.items;
+    for (const q of ordered) {
+      result.push(shuffleQuestionOptions(q));
+    }
+  }
+  return result;
+}
+
 export function launchTimedQuiz(subject, title, questions, minutes, bonusStars = 0, isWrongReview = false, extra = {}, deps) {
   clearInterval(practiceTimerInterval);
+  const randomizedQuestions = prepareRandomizedQuestions(questions, extra);
   practiceSession = {
     subject,
     title,
-    questions,
+    questions: randomizedQuestions,
     answers: {},
     currentIdx: 0,
     viewMode: extra.examId ? 'all' : 'single',
@@ -533,7 +596,7 @@ export function launchTimedQuiz(subject, title, questions, minutes, bonusStars =
     warnedOneMinute: false,
     submitted: false,
     score: 0,
-    autoCount: questions.filter(q => (q.type || 'mcq') !== 'essay').length,
+    autoCount: randomizedQuestions.filter(q => (q.type || 'mcq') !== 'essay').length,
     earnedStars: 0,
     bonusStars,
     isWrongReview,
@@ -664,8 +727,10 @@ export function registerPracticeActions(deps) {
     setPracticeRetryConfig({ type: 'boss' });
   };
 
-  window.selectQuizOption = (qIdx, opt) => {
+  window.selectQuizOption = (qIdx, optOrIdx) => {
     if (!practiceSession || practiceSession.submitted) return;
+    const q = practiceSession.questions?.[qIdx];
+    const opt = (typeof optOrIdx === 'number' && q?.options) ? q.options[optOrIdx] : optOrIdx;
     practiceSession.answers[qIdx] = opt;
     renderAll();
     if (showScratchpad) initScratchpadCanvas();
